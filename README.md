@@ -8,11 +8,11 @@ A full plugin for [Orchestra](https://github.com/ggraingerstudio/orchestra): dro
 
 ## Status
 
-**M0 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), and the trailer is a session file (`examples/trailer/state/session.json`). Next: M1 (CLI render), then the engine API.
+**M0 and M1 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. Next: M2, the engine API (JSON-RPC).
 
 ## Quick start
 
-Needs Python 3.12.
+Needs Python 3.12, plus ffmpeg for the limiter and the video (`winget install Gyan.FFmpeg`). Without ffmpeg you get the mix and stems only.
 
 ```
 python -m venv .venv
@@ -20,9 +20,9 @@ python -m venv .venv
 .venv\Scripts\python -m core render examples/trailer/state/session.json
 ```
 
-That writes `examples/trailer/out/mix/mix.wav` and `out/stems/` (about 25 s). Takes are cached in `takes/`; delete it any time, since every take re-renders from its recipe, parameters and seed. `python tools/trailer_to_session.py` rebuilds the session from the editor's saved settings, and `python tests/test_render.py` runs the tests.
+That writes `out/mix/mix.wav` (before the limiter), `out/mix/final.wav` (limited, 24-bit), `out/stems/` and, when the session's video is in `inputs/`, `out/video/<name>-sound.mp4`. The first render takes about 25 s; after that the cache makes it about 3 s. Takes are cached in `takes/`; delete it any time, since every take re-renders from its recipe, parameters and seed. `python tools/trailer_to_session.py` rebuilds the session from the editor's saved settings, and `python tests/test_render.py` runs the tests.
 
-The final limiter and putting the audio on the video still use ffmpeg by hand (see `reference/trailer-sound-scripts/README.md`).
+The trailer's video (`examples/trailer/inputs/cut.mp4`) isn't in git; copy it there to get the video output.
 
 ## Layout
 

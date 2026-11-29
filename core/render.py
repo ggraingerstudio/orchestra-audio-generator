@@ -5,6 +5,9 @@ re-renders from its recipe, params, variant and seed) and out/ (deliverables).
 """
 import hashlib
 import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -128,3 +131,37 @@ def render_mix(session, root):
     sf.write(root / 'out' / 'stems' / 'sfx.wav', (fx * g_stem * fade)[:end], SR, subtype='PCM_24')
     sf.write(root / 'out' / 'stems' / 'music.wav', (mu * g_stem * fade)[:end], SR, subtype='PCM_24')
     return mix
+
+
+def ffmpeg():
+    """ffmpeg from PATH, or from winget's links folder (a fresh install isn't on PATH until a new shell)."""
+    found = shutil.which('ffmpeg')
+    if found:
+        return found
+    links = Path(os.environ.get('LOCALAPPDATA', '')) / 'Microsoft' / 'WinGet' / 'Links' / 'ffmpeg.exe'
+    return str(links) if links.exists() else None
+
+
+def finish(session, root):
+    """Limit the mix to out/mix/final.wav (48 kHz, 24-bit) and, if the session has a video, put the
+    sound on it at out/video/. Returns the files written; empty without ffmpeg."""
+    ff = ffmpeg()
+    if not ff:
+        return []
+    root = Path(root)
+    lim = session['master'].get('limiter', {})
+    final = root / 'out' / 'mix' / 'final.wav'
+    subprocess.run([ff, '-v', 'error', '-y', '-i', str(root / 'out' / 'mix' / 'mix.wav'),
+                    '-af', f"alimiter=limit={lim.get('ceiling', 0.84)}:attack={lim.get('attackMs', 4)}"
+                           f":release={lim.get('releaseMs', 80)}:level=disabled",
+                    '-c:a', 'pcm_s24le', str(final)], check=True)
+    written = [final]
+    video = session.get('video', {}).get('path')
+    if video and (root / video).exists():
+        out = root / 'out' / 'video' / (Path(video).stem + '-sound.mp4')
+        out.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run([ff, '-v', 'error', '-y', '-i', str(root / video), '-i', str(final),
+                        '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k',
+                        '-shortest', str(out)], check=True)
+        written.append(out)
+    return written
