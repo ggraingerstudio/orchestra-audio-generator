@@ -1,0 +1,359 @@
+"""The engine: one open session, edits as JSON Patch with undo, renders as background jobs.
+
+Transport-free: core/server.py exposes call() over stdio and HTTP. Every UI edit and every
+agent edit goes through session.patch (or cue.set, which builds a patch), so undo covers both.
+"""
+import copy
+import json
+import queue
+import random
+import threading
+import traceback
+import zlib
+from pathlib import Path
+
+from core import render
+
+VERSION = '0.2.0'
+
+
+class RpcError(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+class Cancelled(Exception):
+    pass
+
+
+# ---------------- JSON Patch (RFC 6902: add, remove, replace, move, copy, test) ----------------
+def _parts(path):
+    if path == '':
+        return []
+    if not path.startswith('/'):
+        raise RpcError(-32602, f'bad path {path!r}')
+    return [p.replace('~1', '/').replace('~0', '~') for p in path[1:].split('/')]
+
+
+def _walk(doc, parts):
+    for p in parts:
+        doc = doc[int(p)] if isinstance(doc, list) else doc[p]
+    return doc
+
+
+def _get(doc, path):
+    try:
+        return _walk(doc, _parts(path))
+    except (KeyError, IndexError, ValueError, TypeError):
+        raise RpcError(-32602, f'no value at {path!r}')
+
+
+def _put(doc, path, value, replace):
+    *head, last = _parts(path)
+    parent = _get(doc, '/' + '/'.join(head) if head else '')
+    if isinstance(parent, list):
+        i = len(parent) if last == '-' else int(last)
+        if replace:
+            parent[i] = value
+        else:
+            parent.insert(i, value)
+    else:
+        if replace and last not in parent:
+            raise RpcError(-32602, f'no value at {path!r}')
+        parent[last] = value
+
+
+def _remove(doc, path):
+    *head, last = _parts(path)
+    parent = _get(doc, '/' + '/'.join(head) if head else '')
+    try:
+        return parent.pop(int(last)) if isinstance(parent, list) else parent.pop(last)
+    except (KeyError, IndexError, ValueError):
+        raise RpcError(-32602, f'no value at {path!r}')
+
+
+def apply_patch(doc, ops):
+    """Apply ops to a copy of doc; all or nothing."""
+    doc = copy.deepcopy(doc)
+    for op in ops:
+        kind, path = op.get('op'), op.get('path', '')
+        if kind == 'add':
+            _put(doc, path, copy.deepcopy(op['value']), False)
+        elif kind == 'replace':
+            _put(doc, path, copy.deepcopy(op['value']), True)
+        elif kind == 'remove':
+            _remove(doc, path)
+        elif kind == 'move':
+            _put(doc, path, _remove(doc, op['from']), False)
+        elif kind == 'copy':
+            _put(doc, path, copy.deepcopy(_get(doc, op['from'])), False)
+        elif kind == 'test':
+            if _get(doc, path) != op['value']:
+                raise RpcError(-32001, f'test failed at {path!r}')
+        else:
+            raise RpcError(-32602, f'unknown op {kind!r}')
+    return doc
+
+
+# ---------------- the engine ----------------
+CUE_FIELDS = {'take', 'gainDb', 'fadeIn', 'fadeOut', 'len', 'shift', 'mute', 't', 'lane', 'label', 'note', 'wet'}
+
+
+class Engine:
+    def __init__(self, emit=lambda event, data: None):
+        self.emit = emit
+        self.session = None
+        self.root = None
+        self.undo_stack, self.redo_stack = [], []
+        self.lock = threading.RLock()
+        self.jobs = {}
+        self.queue = queue.Queue()
+        self._next_job = 0
+        threading.Thread(target=self._worker, daemon=True).start()
+
+    # ---- dispatch ----
+    def call(self, method, params=None):
+        fn = self.METHODS.get(method)
+        if fn is None:
+            raise RpcError(-32601, f'unknown method {method!r}')
+        params = params or {}
+        if method not in ('describe', 'session.open', 'session.create') and self.session is None:
+            raise RpcError(-32002, 'no session open')
+        return fn(self, **params) if isinstance(params, dict) else fn(self, *params)
+
+    def describe(self):
+        import recipes
+        import recipes.trailer  # noqa: F401  (registers the bundled pack)
+        return dict(name='Audio generator', version=VERSION, format='orchestra-audio/1',
+                    recipes=sorted(recipes.RECIPES), providers=[])
+
+    # ---- session ----
+    def session_open(self, path):
+        p = Path(path)
+        p = p / 'state' / 'session.json' if p.is_dir() else p
+        if not p.exists():
+            raise RpcError(-32602, f'no session at {p}')
+        with self.lock:
+            self.session, self.root = render.load(p)
+            self.undo_stack, self.redo_stack = [], []
+        return self.session_get()
+
+    def session_create(self, path, duration, length=None, lanes=None):
+        root = Path(path)
+        if (root / 'state' / 'session.json').exists():
+            raise RpcError(-32602, f'a session already exists in {root}')
+        s = dict(format='orchestra-audio/1', sampleRate=48000, duration=float(duration),
+                 length=float(length or duration), tempo=dict(bpm=120, key='C', beatOffset=0.0),
+                 video=dict(path=None, offset=0.0), lanes=lanes or [], cues=[],
+                 music=None, fx=dict(gainDb=0.0), master=dict(baseDb=0.0, gainDb=0.0, endFade=0.3, limiter=dict(ceiling=0.84)))
+        render.save(s, root)
+        return self.session_open(root)
+
+    def session_get(self):
+        with self.lock:
+            return dict(session=self.session, root=str(self.root),
+                        canUndo=bool(self.undo_stack), canRedo=bool(self.redo_stack))
+
+    def _commit(self, new):
+        """Swap in a new session, keep the old one for undo, save, tell listeners."""
+        self.undo_stack.append(self.session)
+        del self.undo_stack[:-200]
+        self.redo_stack.clear()
+        self.session = new
+        render.save(new, self.root)
+        self.emit('session_changed', dict(canUndo=True, canRedo=False))
+
+    def session_patch(self, ops):
+        with self.lock:
+            self._commit(apply_patch(self.session, ops))
+        return dict(ok=True)
+
+    def session_undo(self):
+        with self.lock:
+            if not self.undo_stack:
+                return dict(ok=False)
+            self.redo_stack.append(self.session)
+            self.session = self.undo_stack.pop()
+            render.save(self.session, self.root)
+            self.emit('session_changed', dict(canUndo=bool(self.undo_stack), canRedo=True))
+        return dict(ok=True)
+
+    def session_redo(self):
+        with self.lock:
+            if not self.redo_stack:
+                return dict(ok=False)
+            self.undo_stack.append(self.session)
+            self.session = self.redo_stack.pop()
+            render.save(self.session, self.root)
+            self.emit('session_changed', dict(canUndo=True, canRedo=bool(self.redo_stack)))
+        return dict(ok=True)
+
+    # ---- cue helpers (each one is a patch, so undo covers them) ----
+    def _cue_index(self, cue_id):
+        for i, c in enumerate(self.session['cues']):
+            if c['id'] == cue_id:
+                return i
+        raise RpcError(-32602, f'no cue {cue_id!r}')
+
+    def cue_set(self, id, patch):
+        bad = set(patch) - CUE_FIELDS
+        if bad:
+            raise RpcError(-32602, f'cannot set {sorted(bad)} with cue.set')
+        with self.lock:
+            i = self._cue_index(id)
+            ops = [dict(op='replace' if k in self.session['cues'][i] else 'add', path=f'/cues/{i}/{k}', value=v)
+                   for k, v in patch.items()]
+            if 'take' in patch and patch['take'] not in {t['id'] for t in self.session['cues'][i]['takes']}:
+                raise RpcError(-32602, f"cue {id!r} has no take {patch['take']!r}")
+            return self.session_patch(ops)
+
+    def cue_regenerate(self, id, variant=None):
+        """Add a take with a fresh seed, select it, and render it. Returns the job."""
+        with self.lock:
+            i = self._cue_index(id)
+            c = self.session['cues'][i]
+            n = len(c['takes'])
+            tid = _take_id(n)
+            v = variant if variant is not None else random.randrange(4)
+            seed = zlib.crc32(f"{id}/{tid}/{random.random()}".encode()) & 0x7fffffff
+            self.session_patch([dict(op='add', path=f'/cues/{i}/takes/-', value=dict(id=tid, variant=v, seed=seed)),
+                                dict(op='replace', path=f'/cues/{i}/take', value=tid)])
+        return self.cue_render(id, takes=[tid])
+
+    # ---- renders (background jobs on one worker thread) ----
+    def _submit(self, kind, fn):
+        with self.lock:
+            self._next_job += 1
+            jid = f'j{self._next_job}'
+            self.jobs[jid] = dict(id=jid, kind=kind, state='queued', progress=0.0, result=None, error=None, cancel=False)
+            snap, root = copy.deepcopy(self.session), self.root
+        self.queue.put((jid, fn, snap, root))
+        return dict(job=jid)
+
+    def _worker(self):
+        while True:
+            jid, fn, snap, root = self.queue.get()
+            job = self.jobs[jid]
+            if job['cancel']:
+                job['state'] = 'cancelled'
+                continue
+            job['state'] = 'running'
+
+            def progress(frac, msg=''):
+                if job['cancel']:
+                    raise Cancelled()
+                job['progress'] = round(frac, 3)
+                self.emit('progress', dict(job=jid, progress=job['progress'], message=msg))
+
+            try:
+                job['result'] = fn(snap, root, progress)
+                job['state'], job['progress'] = 'done', 1.0
+                self.emit('job_done', dict(job=jid, result=job['result']))
+            except Cancelled:
+                job['state'] = 'cancelled'
+                self.emit('job_done', dict(job=jid, cancelled=True))
+            except Exception as e:  # report to the caller instead of killing the worker
+                job['state'], job['error'] = 'error', f'{type(e).__name__}: {e}'
+                self.emit('log', dict(level='error', job=jid, message=traceback.format_exc()))
+                self.emit('job_done', dict(job=jid, error=job['error']))
+
+    def cue_render(self, id, takes=None):
+        with self.lock:
+            cue = copy.deepcopy(self.session['cues'][self._cue_index(id)])
+        want = [t for t in cue['takes'] if takes is None or t['id'] in takes]
+
+        def run(snap, root, progress):
+            out = []
+            for k, t in enumerate(want):
+                progress(k / len(want), f"{id} take {t['id']}")
+                render.take_audio(root, cue, t)
+                f = render.take_file(root, cue, t)
+                out.append(dict(take=t['id'], file=str(f.relative_to(root)).replace('\\', '/')))
+                self.emit('take_rendered', dict(cue=id, take=t['id'], file=out[-1]['file']))
+            return dict(cue=id, takes=out)
+        return self._submit('cue.render', run)
+
+    def music_render(self):
+        def run(snap, root, progress):
+            progress(0, 'music')
+            render.music_audio(root, snap['music'])
+            return dict(ok=True)
+        return self._submit('music.render', run)
+
+    def render_mix(self):
+        def run(snap, root, progress):
+            cues = snap['cues']
+            for k, c in enumerate(cues):  # warm the cache first so progress means something
+                progress(0.8 * k / max(1, len(cues)), c['id'])
+                if not c.get('mute'):
+                    render.take_audio(root, c, {t['id']: t for t in c['takes']}[c['take']])
+            if snap.get('music'):
+                progress(0.85, 'music')
+                render.music_audio(root, snap['music'])
+            progress(0.9, 'mixdown')
+            had = snap['master'].get('baseDb') is not None
+            render.render_mix(snap, root)
+            if not had:
+                with self.lock:  # remember the computed master level in the live session
+                    self.session['master']['baseDb'] = snap['master']['baseDb']
+                    render.save(self.session, root)
+            progress(0.95, 'limiter and video')
+            files = [root / 'out' / 'mix' / 'mix.wav', root / 'out' / 'stems' / 'sfx.wav',
+                     root / 'out' / 'stems' / 'music.wav'] + render.finish(snap, root)
+            rel = [str(f.relative_to(root)).replace('\\', '/') for f in files]
+            render.write_outputs(root, rel)
+            for f in rel:
+                self.emit('artifact_written', dict(file=f))
+            return dict(files=rel)
+        return self._submit('render.mix', run)
+
+    def job_status(self, id):
+        if id not in self.jobs:
+            raise RpcError(-32602, f'no job {id!r}')
+        return {k: v for k, v in self.jobs[id].items() if k != 'cancel'}
+
+    def job_cancel(self, id):
+        if id not in self.jobs:
+            raise RpcError(-32602, f'no job {id!r}')
+        self.jobs[id]['cancel'] = True
+        return dict(ok=True)
+
+    METHODS = {
+        'describe': describe,
+        'session.open': session_open, 'session.create': session_create, 'session.get': session_get,
+        'session.patch': session_patch, 'session.undo': session_undo, 'session.redo': session_redo,
+        'cue.set': cue_set, 'cue.regenerate': cue_regenerate, 'cue.render': cue_render,
+        'music.render': music_render, 'render.mix': render_mix,
+        'job.status': job_status, 'job.cancel': job_cancel,
+    }
+
+
+def _take_id(n):
+    """0 -> a, 25 -> z, 26 -> aa ..."""
+    s = ''
+    n += 1
+    while n:
+        n, r = divmod(n - 1, 26)
+        s = chr(97 + r) + s
+    return s
+
+
+def handle(engine, msg):
+    """One JSON-RPC 2.0 request dict -> response dict (None for a notification)."""
+    rid = msg.get('id')
+    try:
+        if msg.get('jsonrpc') != '2.0' or not isinstance(msg.get('method'), str):
+            raise RpcError(-32600, 'invalid request')
+        result = engine.call(msg['method'], msg.get('params'))
+        return None if rid is None else dict(jsonrpc='2.0', id=rid, result=result)
+    except RpcError as e:
+        return dict(jsonrpc='2.0', id=rid, error=dict(code=e.code, message=str(e)))
+    except TypeError as e:  # wrong params for the method
+        return dict(jsonrpc='2.0', id=rid, error=dict(code=-32602, message=str(e)))
+    except Exception as e:
+        return dict(jsonrpc='2.0', id=rid, error=dict(code=-32603, message=f'{type(e).__name__}: {e}'))
+
+
+def dumps(obj):
+    return json.dumps(obj, separators=(',', ':'))

@@ -61,9 +61,20 @@ def render_take(cue, take):
     return tail(y, 0.02)
 
 
-def take_audio(root, cue, take):
+def take_file(root, cue, take):
     k = _key(cue['generator'], cue.get('reverb'), cue.get('wet'), take['variant'], take['seed'])
-    return _cached(Path(root) / 'takes' / cue['id'] / f"{take['id']}-{k}.wav", lambda: render_take(cue, take))
+    return Path(root) / 'takes' / cue['id'] / f"{take['id']}-{k}.wav"
+
+
+def take_audio(root, cue, take):
+    return _cached(take_file(root, cue, take), lambda: render_take(cue, take))
+
+
+def write_outputs(root, files):
+    """out/outputs.json: the deliverables of the last render, paths relative to the project."""
+    p = Path(root) / 'out' / 'outputs.json'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(dict(files=files), indent=1), encoding='utf-8')
 
 
 def music_audio(root, music):
@@ -99,18 +110,21 @@ def mixdown(session, root, defaults=False):
             y = y * w[:, None]
         gain = c['baseDb'] + (0 if defaults else c.get('gainDb', 0)) + lanes[c['lane']]
         place(fx, y, c['t'] + (0 if defaults else c.get('shift', 0)), gain)
-    m = session['music']
+    fx_db = 0 if defaults else session.get('fx', {}).get('gainDb', 0)
+    m = session.get('music')
+    if not m:
+        return fx * _db(fx_db), np.zeros((n, 2))
     mu = music_audio(root, m)[:n]
     mu = np.pad(mu, ((0, n - len(mu)), (0, 0)))
-    fx_db = 0 if defaults else session.get('fx', {}).get('gainDb', 0)
-    return fx * _db(fx_db), mu * _db(m['baseDb'] + (0 if defaults else m.get('gainDb', 0)))
+    return fx * _db(fx_db), mu * _db(m.get('baseDb', 0) + (0 if defaults else m.get('gainDb', 0)))
 
 
 def auto_master_db(session, root):
     """Master base level: the default mix peaks at 0.89 within the cut, then +4.5 dB (the trailer's rule)."""
     fx, mu = mixdown(session, root, defaults=True)
     end = int(session['duration'] * SR)
-    return float(20 * np.log10(0.89 / np.abs((fx + mu)[:end]).max()) + 4.5)
+    peak = np.abs((fx + mu)[:end]).max()
+    return float(20 * np.log10(0.89 / peak) + 4.5) if peak > 0 else 0.0
 
 
 def render_mix(session, root):

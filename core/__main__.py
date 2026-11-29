@@ -1,25 +1,49 @@
-"""python -m core render path/to/state/session.json"""
+"""Audio generator engine.
+
+python -m core render path/to/state/session.json   render the mix, the limited final and the video
+python -m core serve [project] --stdio              JSON-RPC over stdin/stdout (how Orchestra runs it)
+python -m core serve [project] [--port 8765]        JSON-RPC over HTTP on 127.0.0.1
+"""
 import sys
 import time
 
 from core import render
 
 
-def main(argv):
-    if len(argv) != 2 or argv[0] != 'render':
-        sys.exit(__doc__)
+def cmd_render(path):
     t0 = time.time()
-    session, root = render.load(argv[1])
+    session, root = render.load(path)
     had_base = session['master'].get('baseDb') is not None
     render.render_mix(session, root)
     if not had_base:
         render.save(session, root)  # keep the computed master level so later renders match
     done = render.finish(session, root)
+    render.write_outputs(root, ['out/mix/mix.wav', 'out/stems/sfx.wav', 'out/stems/music.wav']
+                         + [str(f.relative_to(root)).replace('\\', '/') for f in done])
     print(f"rendered {len(session['cues'])} cues to {root / 'out'} in {time.time() - t0:.1f}s")
     for f in done:
         print('  ', f.relative_to(root))
     if not done:
         print('  ffmpeg not found: wrote mix.wav and stems only (no limiter, no video)')
+
+
+def cmd_serve(args):
+    from core import server
+    project = next((a for a in args if not a.startswith('--') and not a.isdigit()), None)
+    if '--stdio' in args:
+        server.serve_stdio(project)
+    else:
+        port = int(args[args.index('--port') + 1]) if '--port' in args else 8765
+        server.serve_http(port, project)
+
+
+def main(argv):
+    if argv[:1] == ['render'] and len(argv) == 2:
+        cmd_render(argv[1])
+    elif argv[:1] == ['serve']:
+        cmd_serve(argv[1:])
+    else:
+        sys.exit(__doc__)
 
 
 if __name__ == '__main__':

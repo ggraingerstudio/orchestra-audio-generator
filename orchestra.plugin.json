@@ -1,0 +1,24 @@
+{
+  "contract": "1.0",
+  "id": "audio-generator",
+  "name": "Audio generator",
+  "version": "0.2.0",
+  "kind": "full",
+  "category": "Motion",
+  "description": "Scores a video: a music track that follows the cut, with sound effects layered on top.",
+  "inputs": [
+    { "port": "video", "type": "video/mp4", "required": false }
+  ],
+  "outputs": [
+    { "port": "mix", "type": "audio/wav" },
+    { "port": "stems", "type": "audio/stems" }
+  ],
+  "engine": { "command": ["python", "-m", "core", "serve", "--stdio"], "protocol": "jsonrpc-stdio" },
+  "actions": [
+    { "name": "render_mix", "method": "render.mix", "description": "Render the mix, the limited final, the stems and the video with sound" },
+    { "name": "regenerate_cue", "method": "cue.regenerate", "description": "Make a new take of one sound and select it", "params": { "id": "string" } },
+    { "name": "adjust", "method": "cue.set", "description": "Change one sound: gain, fades, length, timing, take or mute", "params": { "id": "string", "patch": "object" } }
+  ],
+  "requires": { "providers": [], "gpu": "none", "mcps": [] },
+  "permissions": { "fs": "slot", "network": [], "exec": true }
+}
