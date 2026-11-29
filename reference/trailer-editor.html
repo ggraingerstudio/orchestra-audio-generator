@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trailer sound editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm studio tool, Orchestra's own after-dark Nocturne look.
+   IDEA: a mixing desk under a film strip: the cut above, every sound as a block on its lane below.
+   PICTURE: the video and the timeline are the picture; the inspector sits beside the video.
+   COLOUR and TYPE: near-black frost panels on workspace grey, chalk text, one colour per lane; Geist, Geist Mono, one Instrument Serif title.
+   LAYOUT: header, video + inspector, then the full-width timeline; stacks under 900px. */
+:root{color-scheme:dark;--base:#0A0A0C;--ws:#1C1C20;--raised:#141418;--frost:rgba(8,8,10,.86);--fill:rgba(255,255,255,.06);--fill2:rgba(255,255,255,.10);--stroke:rgba(255,255,255,.12);--stroke2:rgba(255,255,255,.22);--ink:#F4F2EE;--dim:rgba(244,242,238,.64);--faint:rgba(244,242,238,.40);--blue:#5B7CFF;--amber:#FFA24A;--green:#6FDC8C;--red:#FF5A5F;--lane-hum:#5B7CFF;--lane-orb:#9DB0FF;--lane-ui:#EDE8DF;--lane-music:#B7B5FF;--lane-motion:#F6B89A;--lane-track:#6FDC8C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--ws);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--ws) radial-gradient(circle,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/24px 24px}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--fill);border:1px solid var(--stroke);border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--fill2);border-color:var(--stroke2)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--ink);color:#0A0A0C;border-color:var(--ink);font-weight:500}
+button.primary:hover{background:#fff}
+button.on{background:rgba(91,124,255,.22);border-color:var(--blue)}
+button.mute.on{background:rgba(255,162,74,.2);border-color:var(--amber)}
+button:disabled{opacity:.4;cursor:default}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px}
+.panel{background:var(--frost);border:1px solid var(--stroke);border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px max(2vw,14px) 8px}
+header h1{font:italic 400 34px/1.05 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.01em}
+header .status{color:var(--dim);font-size:13px;flex:1}
+header .acts{display:flex;flex-wrap:wrap;gap:8px}
+main{padding:8px max(2vw,14px) 32px;display:grid;gap:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.player{padding:10px}
+.player video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;cursor:pointer}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 4px 2px}
+.transport .time{font-variant-numeric:tabular-nums;min-width:118px}
+.knob{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.knob output{font-family:"Geist Mono",monospace;font-size:12px;color:var(--ink);min-width:52px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;width:120px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--stroke2);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--stroke2);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ink);margin-top:-6px;border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:0}
+.insp{padding:16px;display:grid;gap:12px}
+.insp h2{margin:0;font-size:17px;font-weight:500;letter-spacing:-.008em}
+.insp .sub{color:var(--dim);font-size:13px;margin-top:-8px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 64px;align-items:center;gap:10px}
+.row label{color:var(--dim);font-size:13px}
+.row input[type=range]{width:100%}
+.row output{font-family:"Geist Mono",monospace;font-size:12px;text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.take{display:flex;align-items:center;gap:8px}
+.take b{font-weight:500;min-width:90px;text-align:center}
+.empty{color:var(--dim);font-size:14px}
+.empty p{margin:0 0 10px}
+.tlwrap{padding:0;overflow:hidden}
+.tlbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;border-bottom:1px solid var(--stroke)}
+.tlbar .hint{color:var(--faint);font-size:12.5px;flex:1}
+.tl{display:grid;grid-template-columns:168px minmax(0,1fr)}
+.heads{border-right:1px solid var(--stroke);background:rgba(0,0,0,.25)}
+.head{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 10px;border-bottom:1px solid var(--stroke)}
+.head .nm{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.head .sw{width:8px;height:8px;border-radius:50%}
+.head .ctl{display:flex;align-items:center;gap:6px}
+.head input[type=range]{width:70px;height:22px}
+.head output{font-family:"Geist Mono",monospace;font-size:11px;color:var(--dim);min-width:34px}
+.head button{min-height:24px;padding:0 7px;font-size:11px;font-family:"Geist Mono",monospace}
+.scroller{overflow-x:auto;overflow-y:hidden;position:relative}
+.track{position:relative}
+.ruler{position:relative;height:44px;border-bottom:1px solid var(--stroke);cursor:pointer;user-select:none}
+.ruler .tick{position:absolute;bottom:0;width:1px;background:var(--stroke2);height:6px}
+.ruler .tick.big{height:12px}
+.ruler .tl-l{position:absolute;bottom:13px;font-family:"Geist Mono",monospace;font-size:10.5px;color:var(--faint);transform:translateX(-50%)}
+.ruler .scene{position:absolute;top:3px;font-size:11px;color:var(--dim);white-space:nowrap;padding-left:5px;border-left:1px solid var(--stroke2);line-height:14px}
+.lane{position:relative;border-bottom:1px solid var(--stroke)}
+.lane.dimmed{opacity:.45}
+.cue{position:absolute;border-radius:4px;border:1px solid;overflow:hidden;cursor:grab;touch-action:none}
+.cue canvas{position:absolute;inset:0;width:100%;height:100%}
+.cue span{position:absolute;left:4px;top:1px;font-size:10.5px;line-height:13px;white-space:nowrap;pointer-events:none;color:var(--ink);text-shadow:0 1px 2px #000}
+.cue.sel{outline:2px solid var(--ink);outline-offset:1px;z-index:3}
+.cue.muted{opacity:.3;background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.08) 5px 10px)!important}
+.cue.dragging{cursor:grabbing;z-index:4}
+.musicblock{position:absolute;top:6px;bottom:6px;left:0;border-radius:4px;border:1px solid rgba(111,220,140,.45);background:rgba(111,220,140,.08)}
+.musicblock canvas{position:absolute;inset:0;width:100%;height:100%}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);pointer-events:none;z-index:5;box-shadow:0 0 8px rgba(255,162,74,.6)}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,10,12,.82);z-index:20}
+.loading .panel{padding:22px 26px;min-width:280px}
+.bar{height:4px;background:var(--stroke);border-radius:2px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;font-size:13.5px;z-index:30;display:none}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tl{grid-template-columns:112px minmax(0,1fr)}.head input[type=range]{width:44px}.head output{display:none}header h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trailer sound</h1>
+  <div class="status" id="status">Loading the cut and 90 sounds…</div>
+  <div class="acts">
+    <button id="undo" title="Undo (Ctrl/Cmd+Z)" disabled>Undo</button>
+    <button id="reset">Reset all</button>
+    <button id="export" hidden>Export WAV</button>
+    <button id="copy">Copy settings</button>
+    <button id="save" class="primary">Save mix</button>
+  </div>
+</header>
+<main>
+  <div class="top">
+    <section class="panel player">
+      <video id="vid" src="video.mp4" playsinline muted preload="auto"></video>
+      <div class="transport">
+        <button id="play" class="primary" style="min-width:76px">Play</button>
+        <span class="time mono" id="time">0:00.00 / 1:11.53</span>
+        <label class="knob">Music <input type="range" id="k-music" min="-30" max="12" step="0.5" value="0"><output id="o-music">0.0 dB</output></label>
+        <label class="knob">Effects <input type="range" id="k-fx" min="-30" max="12" step="0.5" value="0"><output id="o-fx">0.0 dB</output></label>
+        <label class="knob">Master <input type="range" id="k-master" min="-24" max="6" step="0.5" value="0"><output id="o-master">0.0 dB</output></label>
+      </div>
+    </section>
+    <section class="panel insp" id="insp" aria-live="polite"></section>
+  </div>
+  <section class="panel tlwrap">
+    <div class="tlbar">
+      <label class="knob">Zoom <input type="range" id="zoom" min="1" max="10" step="0.25" value="1"></label>
+      <label class="knob"><input type="checkbox" id="follow" checked> Follow playhead</label>
+      <span class="hint">Click a block to edit it, drag it to retime, double-click to hear it alone. Click the ruler to jump. Space plays and pauses; R regenerates the selected sound.</span>
+    </div>
+    <div class="tl">
+      <div class="heads" id="heads"></div>
+      <div class="scroller" id="scroller"><div class="track" id="track"></div></div>
+    </div>
+  </section>
+</main>
+<div class="loading" id="loading"><div class="panel"><div id="lmsg">Loading sounds…</div><div class="bar"><i id="lbar"></i></div></div></div>
+<div class="toast panel" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
+const dbf = d => (d > 0 ? '+' : '') + d.toFixed(1) + ' dB';
+const lin = d => Math.pow(10, d / 20);
+const SCENES = [[0,'Prompt'],[9.5,'Title'],[12,'Studio'],[16.4,'Book'],[21,'Research'],[27.3,'Interpret'],[31.5,'Create'],[41,'Many hands'],[47,'Needs you'],[51,'The work'],[57,'Tools'],[62,'Close'],[67,'End title']];
+const LANECOL = {hum:'--lane-hum', orb:'--lane-orb', ui:'--lane-ui', music:'--lane-music', motion:'--lane-motion'};
+const col = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const DEF = {take:0, gain:0, fadeIn:0, fadeOut:0, len:1, shift:0, mute:false};
+const LS = 'orchestra-trailer-mix-v1';
+
+let M, ctx, sprites = [], musicBuf = null, slices = {}, S, solo = new Set(), laneSolo = new Set(), sel = null;
+let pps = 10, base = 0, playing = false, active = [], history = [], db = null, downloads = null;
+let master, limiter, fxBus, musicBus, laneGain = {};
+
+const blank = () => ({cues:{}, lanes:{}, fx:0, music:0, master:0});
+const cs = id => Object.assign({}, DEF, S.cues[id] || {});
+function setCue(id, patch){ snapshot(); S.cues[id] = Object.assign(cs(id), patch); clean(id); changed(); }
+function clean(id){ const c = S.cues[id]; if (c && Object.keys(DEF).every(k => c[k] === DEF[k])) delete S.cues[id]; }
+function snapshot(){ history.push(JSON.stringify(S)); if (history.length > 80) history.shift(); $('#undo').disabled = false; }
+let dirty = false, lsTimer;
+function changed(opts = {}){
+  dirty = true; status();
+  clearTimeout(lsTimer); lsTimer = setTimeout(() => { try { localStorage.setItem(LS, JSON.stringify({t: Date.now(), s: S})); } catch(e){} }, 300);
+  applyBus();
+  if (!opts.noDraw) drawTimeline();
+  renderInspector();
+  if (playing && !opts.live) startAt(vid.currentTime);
+}
+function status(msg){
+  $('#status').textContent = msg || (dirty ? 'Unsaved changes. Save the mix when you like it, and Claude can render the final video from it.' : 'Saved. Claude can read this mix and render the final video from it.');
+}
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); }
+
+const vid = $('#vid');
+const cueById = id => M.cues.find(c => c.id === id);
+
+// ---------- loading ----------
+async function load(){
+  M = await (await fetch('manifest.json?v=6', {cache: 'no-store'})).json();
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -1.5; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.003; limiter.release.value = 0.08;
+  master.connect(limiter).connect(ctx.destination);
+  fxBus = ctx.createGain(); fxBus.connect(master);
+  musicBus = ctx.createGain(); musicBus.connect(master);
+  M.lanes.forEach(l => { laneGain[l.id] = ctx.createGain(); laneGain[l.id].connect(fxBus); });
+
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
+  S = local && local.s ? local.s : blank();
+
+  const files = [M.music || 'music.mp3', ...(M.sprites || Array.from({length: M.takes}, (_, i) => `sprite_${i}.mp3`))];
+  let done = 0;
+  const bar = () => { $('#lbar').style.width = (100 * done / files.length) + '%'; };
+  const dec = async f => { const ab = await (await fetch(f)).arrayBuffer(); const b = await ctx.decodeAudioData(ab); done++; bar(); return b; };
+  const [mus, sp0] = await Promise.all([dec(files[0]), dec(files[1])]);
+  musicBuf = sliceSync(mus, 1.0, mus.duration - 1.0);
+  sprites[0] = withOffset(sp0);
+  $('#loading').style.display = 'none';
+  buildHeads(); fitZoom(); drawTimeline(); renderInspector(); applyBus(); status(local ? 'Restored your last edits from this browser.' : null);
+  dirty = !!local;
+  for (let i = 1; i < M.takes; i++) dec(files[i + 1]).then(b => { sprites[i] = withOffset(b); if (sel) renderInspector(); });
+  initCaps();
+}
+function syncOffset(b){
+  const d = b.getChannelData(0), n = Math.min(d.length, Math.floor(b.sampleRate * 1.2));
+  let mi = 0, mv = 0; for (let i = 0; i < n; i++){ const a = Math.abs(d[i]); if (a > mv){ mv = a; mi = i; } }
+  return mi / b.sampleRate - 0.5;
+}
+function withOffset(b){ return {buf: b, off: syncOffset(b)}; }
+function sliceSync(b, o, d){
+  const off = syncOffset(b), sr = b.sampleRate, st = Math.round((o + off) * sr), len = Math.max(1, Math.min(Math.round(d * sr), b.length - st));
+  const out = ctx.createBuffer(b.numberOfChannels, len, sr);
+  for (let ch = 0; ch < b.numberOfChannels; ch++) out.copyToChannel(b.getChannelData(ch).subarray(st, st + len), ch);
+  return out;
+}
+function getBuf(id, take){
+  const key = id + '|' + take;
+  if (slices[key]) return slices[key];
+  const sp = sprites[take]; if (!sp) return null;
+  const c = cueById(id), tk = c.takes[take], sr = sp.buf.sampleRate;
+  const st = Math.round((tk.o + sp.off) * sr), len = Math.min(Math.round(tk.d * sr), sp.buf.length - st);
+  const out = ctx.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) out.copyToChannel(sp.buf.getChannelData(Math.min(ch, sp.buf.numberOfChannels - 1)).subarray(st, st + len), ch);
+  return slices[key] = out;
+}
+
+// ---------- audio graph ----------
+function applyBus(){
+  if (!ctx) return;
+  musicBus.gain.value = lin(M.musicDb + S.music) * (laneSolo.size || solo.size ? 0 : 1);
+  fxBus.gain.value = lin(S.fx);
+  master.gain.value = lin(M.masterDb + S.master);
+  M.lanes.forEach(l => {
+    const audible = laneSolo.size ? laneSolo.has(l.id) : true;
+    laneGain[l.id].gain.value = audible ? lin(S.lanes[l.id] || 0) : 0;
+  });
+}
+function cueAudible(c){
+  const st = cs(c.id);
+  if (st.mute) return false;
+  if (solo.size) return solo.has(c.id);
+  return true;
+}
+function scheduleCue(c, ac, dest, baseT, fromT, now){
+  const st = cs(c.id), buf = getBuf(c.id, st.take); if (!buf) return null;
+  const tk = c.takes[st.take], t0 = c.t + st.shift / 1000, dur = buf.duration * st.len;
+  if (t0 + dur <= fromT) return null;
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const g = ac.createGain(); src.connect(g).connect(dest);
+  const A = baseT + t0, gv = lin(tk.b + st.gain), fi = st.fadeIn / 1000, fo = Math.min(st.fadeOut / 1000, dur);
+  g.gain.setValueAtTime(fi > 0 ? 0 : gv, Math.max(0, A));
+  if (fi > 0) g.gain.linearRampToValueAtTime(gv, A + fi);
+  if (fo > 0){ g.gain.setValueAtTime(gv, A + dur - fo); g.gain.linearRampToValueAtTime(0, A + dur); }
+  const skip = Math.max(0, fromT - t0);
+  src.start(Math.max(now, A), skip, dur - skip);
+  return src;
+}
+function stopAll(){ active.forEach(s => { try { s.stop(); } catch(e){} }); active = []; }
+const latency = () => (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+function startAt(vt){
+  stopAll();
+  // sound for video time T is scheduled so it is heard when the video shows T
+  base = ctx.currentTime - latency() - vt;
+  const now = ctx.currentTime + 0.03, from = now - base;
+  if (musicBuf && from < musicBuf.duration){ const s = ctx.createBufferSource(); s.buffer = musicBuf; s.connect(musicBus); s.start(now, Math.max(0, from)); active.push(s); }
+  M.cues.forEach(c => { if (!cueAudible(c)) return; const s = scheduleCue(c, ctx, laneGain[c.lane], base, from, now); if (s) active.push(s); });
+}
+function previewCue(id){
+  if (!vid.paused) vid.pause();
+  stopAll(); ctx.resume();
+  const c = cueById(id), st = cs(id), now = ctx.currentTime + 0.03;
+  const s = scheduleCue(c, ctx, laneGain[c.lane], now - (c.t + st.shift / 1000), -1, now);
+  if (s) active.push(s);
+}
+
+// ---------- video sync ----------
+vid.addEventListener('play', async () => { await ctx.resume(); playing = true; startAt(vid.currentTime); $('#play').textContent = 'Pause'; });
+vid.addEventListener('pause', () => { playing = false; stopAll(); $('#play').textContent = 'Play'; });
+vid.addEventListener('seeked', () => { if (playing) startAt(vid.currentTime); });
+vid.addEventListener('ended', () => { playing = false; stopAll(); $('#play').textContent = 'Play'; });
+vid.addEventListener('click', () => toggle());
+$('#play').addEventListener('click', () => toggle());
+function toggle(){ if (!ctx) return; if (vid.paused){ if (vid.ended) vid.currentTime = 0; vid.play().catch(() => toast('Press play again to start sound.')); } else vid.pause(); }
+function seek(t){ vid.currentTime = Math.max(0, Math.min(M.duration - 0.01, t)); }
+function tick(){
+  if (M){
+    const t = vid.currentTime;
+    $('#time').textContent = fmt(t) + ' / ' + fmt(M.duration);
+    const ph = $('#ph'); if (ph) ph.style.left = (t * pps) + 'px';
+    if (playing){
+      const exp = ctx.currentTime - base - latency();
+      if (Math.abs(exp - t) > 0.12 && !vid.seeking) startAt(t);
+      if ($('#follow').checked){ const sc = $('#scroller'), x = t * pps; if (x < sc.scrollLeft + 40 || x > sc.scrollLeft + sc.clientWidth - 80) sc.scrollLeft = x - 120; }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ---------- timeline ----------
+const LANE_H = 30;
+let layout = {};
+function packLanes(){
+  layout = {}; const rows = {};
+  M.lanes.forEach(l => rows[l.id] = []);
+  [...M.cues].sort((a, b) => a.t - b.t).forEach(c => {
+    const st = cs(c.id), t0 = c.t + st.shift / 1000, d = c.takes[st.take].d * st.len;
+    const r = rows[c.lane]; let i = r.findIndex(end => end <= t0 + 0.005);
+    if (i < 0){ i = r.length; r.push(0); }
+    r[i] = t0 + d; layout[c.id] = {row: i, t0, d};
+  });
+  return rows;
+}
+function buildHeads(){
+  const h = $('#heads');
+  const rows = packLanes();
+  let html = `<div class="head" style="height:44px"><span class="nm mono" style="color:var(--faint)">Lanes</span></div>`;
+  html += `<div class="head" style="height:56px"><div class="nm"><i class="sw" style="background:var(--lane-track)"></i>Music</div><div class="ctl" style="color:var(--faint);font-size:12px">Volume: Music slider</div></div>`;
+  M.lanes.forEach(l => {
+    const hh = Math.max(1, rows[l.id].length) * LANE_H + 12;
+    const v = S.lanes[l.id] || 0;
+    html += `<div class="head" data-lane="${l.id}" style="height:${hh}px"><div class="nm"><i class="sw" style="background:var(${LANECOL[l.id]})"></i>${esc(l.name)}</div>
+      <div class="ctl"><input type="range" min="-24" max="12" step="0.5" value="${v}" aria-label="${esc(l.name)} volume"><output>${v.toFixed(1)}</output>
+      <button class="mute${laneSolo.has(l.id) ? ' on' : ''}" data-solo="${l.id}" title="Solo lane">S</button></div></div>`;
+  });
+  h.innerHTML = html;
+  h.querySelectorAll('.head[data-lane]').forEach(el => {
+    const id = el.dataset.lane, r = el.querySelector('input'), o = el.querySelector('output');
+    r.addEventListener('pointerdown', () => snapshot());
+    r.addEventListener('input', () => { S.lanes[id] = +r.value; if (!S.lanes[id]) delete S.lanes[id]; o.textContent = (+r.value).toFixed(1); changed({noDraw: true, live: true}); });
+    el.querySelector('button').addEventListener('click', e => { laneSolo.has(id) ? laneSolo.delete(id) : laneSolo.add(id); buildHeads(); drawTimeline(); applyBus(); });
+  });
+}
+function fitZoom(){ const w = $('#scroller').clientWidth || 900; pps = Math.max(6, (w - 16) / M.duration) * (+$('#zoom').value); }
+function drawTimeline(){
+  const rows = packLanes();
+  const W = Math.ceil(M.duration * pps) + 40, tr = $('#track');
+  let html = `<div class="ruler" id="ruler" style="width:${W}px">`;
+  const step = pps < 14 ? 5 : pps < 40 ? 1 : 0.5, lab = pps < 14 ? 10 : pps < 40 ? 5 : 1;
+  for (let t = 0; t <= M.duration + 0.001; t += step){
+    const big = Math.abs(t / lab - Math.round(t / lab)) < 1e-6;
+    html += `<i class="tick${big ? ' big' : ''}" style="left:${t * pps}px"></i>`;
+    if (big) html += `<span class="tl-l" style="left:${t * pps}px">${Math.round(t)}s</span>`;
+  }
+  SCENES.forEach(([t, n], i) => { const next = (SCENES[i + 1] || [M.duration])[0]; if ((next - t) * pps > 34) html += `<span class="scene" style="left:${t * pps}px;max-width:${(next - t) * pps - 4}px;overflow:hidden">${esc(n)}</span>`; });
+  html += `</div><div class="lane" style="height:56px;width:${W}px"><div class="musicblock" style="width:${M.duration * pps}px"><canvas id="mwave"></canvas></div></div>`;
+  M.lanes.forEach(l => {
+    const hh = Math.max(1, rows[l.id].length) * LANE_H + 12;
+    const dim = laneSolo.size && !laneSolo.has(l.id);
+    html += `<div class="lane${dim ? ' dimmed' : ''}" style="height:${hh}px;width:${W}px">`;
+    M.cues.filter(c => c.lane === l.id).forEach(c => {
+      const L = layout[c.id], st = cs(c.id), w = Math.max(5, L.d * pps), color = col(LANECOL[l.id]);
+      html += `<div class="cue${sel === c.id ? ' sel' : ''}${st.mute || (solo.size && !solo.has(c.id)) ? ' muted' : ''}" data-id="${c.id}" title="${esc(c.label)} · ${(L.t0).toFixed(2)} s"
+        style="left:${L.t0 * pps}px;top:${6 + L.row * LANE_H}px;width:${w}px;height:${LANE_H - 4}px;border-color:${color}88;background:${color}22">
+        <canvas></canvas>${w > 46 ? `<span>${esc(c.label)}</span>` : ''}</div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="playhead" id="ph" style="left:${vid.currentTime * pps}px"></div>`;
+  tr.style.width = W + 'px'; tr.innerHTML = html;
+  // keep the lane heads in step with lane heights
+  const heads = $('#heads').querySelectorAll('.head[data-lane]');
+  heads.forEach(hd => { const r = rows[hd.dataset.lane]; hd.style.height = (Math.max(1, r.length) * LANE_H + 12) + 'px'; });
+  tr.querySelectorAll('.cue').forEach(el => { drawWave(el); bindCue(el); });
+  drawMusicWave();
+  $('#ruler').addEventListener('pointerdown', e => { const r = $('#ruler').getBoundingClientRect(); seek((e.clientX - r.left) / pps); });
+}
+function drawWave(el){
+  const c = cueById(el.dataset.id), st = cs(c.id), buf = getBuf(c.id, st.take), cv = el.querySelector('canvas');
+  const W = el.clientWidth, H = el.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.max(1, W * dpr); cv.height = H * dpr;
+  if (!buf) return;
+  const g = cv.getContext('2d'), d = buf.getChannelData(0), n = Math.floor(d.length * st.len), bins = Math.max(1, Math.floor(W * dpr / 2));
+  const fi = st.fadeIn / 1000 * buf.sampleRate, fo = st.fadeOut / 1000 * buf.sampleRate, gv = lin(st.gain);
+  g.fillStyle = col(LANECOL[c.lane]); g.globalAlpha = .75;
+  for (let b = 0; b < bins; b++){
+    const a = Math.floor(b * n / bins), z = Math.floor((b + 1) * n / bins); let m = 0;
+    for (let i = a; i < z; i += 4){ const v = Math.abs(d[i]); if (v > m) m = v; }
+    let env = 1; if (fi > 0) env *= Math.min(1, a / fi); if (fo > 0) env *= Math.min(1, (n - a) / fo);
+    const hh = Math.min(1, m * env * gv) * (cv.height - 4);
+    g.fillRect(b * 2, (cv.height - hh) / 2, 1.2 * dpr, Math.max(1, hh));
+  }
+}
+function drawMusicWave(){
+  const cv = $('#mwave'); if (!cv || !musicBuf) return;
+  const W = cv.parentElement.clientWidth, H = cv.parentElement.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'), d = musicBuf.getChannelData(0), bins = Math.floor(cv.width / 2), gv = lin(S.music);
+  g.fillStyle = col('--lane-track'); g.globalAlpha = .55;
+  for (let b = 0; b < bins; b++){
+    const a = Math.floor(b * d.length / bins), z = Math.floor((b + 1) * d.length / bins); let m = 0;
+    for (let i = a; i < z; i += 16){ const v = Math.abs(d[i]); if (v > m) m = v; }
+    const hh = Math.min(1, m * gv) * (cv.height - 4); g.fillRect(b * 2, (cv.height - hh) / 2, dpr, Math.max(1, hh));
+  }
+}
+function bindCue(el){
+  const id = el.dataset.id;
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, sh0 = cs(id).shift, left0 = parseFloat(el.style.left); let moved = false;
+    const mv = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 3){ moved = true; el.classList.add('dragging'); el.style.left = (left0 + dx) + 'px'; } };
+    const up = ev => {
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.classList.remove('dragging');
+      if (moved){ const dx = ev.clientX - x0; const ms = Math.round((sh0 + dx / pps * 1000) / 10) * 10; select(id, true); setCue(id, {shift: ms}); }
+      else select(id);
+    };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+  });
+  el.addEventListener('dblclick', () => previewCue(id));
+}
+function select(id, quiet){
+  sel = id;
+  document.querySelectorAll('.cue.sel').forEach(e => e.classList.remove('sel'));
+  const el = document.querySelector(`.cue[data-id="${id}"]`); if (el) el.classList.add('sel');
+  if (!quiet) renderInspector();
+}
+
+// ---------- inspector ----------
+function renderInspector(){
+  const box = $('#insp');
+  if (!M) return;
+  if (!sel){
+    box.innerHTML = `<h2>Pick a sound</h2><div class="empty"><p>Every block on the timeline is one sound. Select one to change its volume, fade it in or out, shorten it, move it, or swap it for another take.</p>
+      <p>Lane sliders move a whole group at once: the Motion lane holds every whoosh.</p><p>When it sounds right, press Save mix and ask Claude to render the final video.</p></div>`;
+    return;
+  }
+  const c = cueById(sel), st = cs(sel), t0 = c.t + st.shift / 1000, ready = !!sprites[st.take];
+  const nReady = sprites.filter(Boolean).length;
+  box.innerHTML = `<h2>${esc(c.label)}</h2><div class="sub mono">${esc(M.lanes.find(l => l.id === c.lane).name)} · starts ${t0.toFixed(2)} s${st.shift ? ` (moved ${st.shift > 0 ? '+' : ''}${st.shift} ms)` : ''}</div>
+    <div class="take"><button id="i-prev" aria-label="Previous take">‹</button><b>Take ${st.take + 1} of ${M.takes}</b><button id="i-next" aria-label="Next take">›</button>
+      <button id="i-regen" class="primary" ${nReady < 2 ? 'disabled' : ''}>Regenerate</button></div>
+    ${!ready ? '<div class="sub">This take is still loading.</div>' : ''}
+    <div class="row"><label for="i-gain">Volume</label><input type="range" id="i-gain" min="-30" max="12" step="0.5" value="${st.gain}"><output>${dbf(st.gain)}</output></div>
+    <div class="row"><label for="i-fi">Fade in</label><input type="range" id="i-fi" min="0" max="1500" step="10" value="${st.fadeIn}"><output>${st.fadeIn} ms</output></div>
+    <div class="row"><label for="i-fo">Fade out</label><input type="range" id="i-fo" min="0" max="2000" step="10" value="${st.fadeOut}"><output>${st.fadeOut} ms</output></div>
+    <div class="row"><label for="i-len">Length</label><input type="range" id="i-len" min="0.1" max="1" step="0.01" value="${st.len}"><output>${Math.round(st.len * 100)}%</output></div>
+    <div class="row"><label>Timing</label><div class="btns"><button data-n="-50">−50</button><button data-n="-10">−10</button><button data-n="10">+10</button><button data-n="50">+50</button></div><output>ms</output></div>
+    <div class="btns"><button id="i-hear">Hear it alone</button><button id="i-go">Play from here</button>
+      <button id="i-mute" class="mute${st.mute ? ' on' : ''}">${st.mute ? 'Muted' : 'Mute'}</button><button id="i-solo" class="${solo.has(sel) ? 'on' : ''}">Solo</button>
+      <button id="i-reset">Reset sound</button><button id="i-close">Done</button></div>`;
+  const bind = (sel_, key, f, out) => {
+    const r = $(sel_); r.addEventListener('pointerdown', () => snapshot()); r.addEventListener('keydown', () => snapshot(), {once: true});
+    r.addEventListener('input', () => { const v = +r.value; S.cues[sel] = Object.assign(cs(sel), {[key]: v}); clean(sel); r.nextElementSibling.textContent = out(v); const el = document.querySelector(`.cue[data-id="${sel}"]`); if (el) drawWave(el); });
+    r.addEventListener('change', () => changed({noDraw: key !== 'len'}));
+  };
+  bind('#i-gain', 'gain', null, dbf); bind('#i-fi', 'fadeIn', null, v => v + ' ms'); bind('#i-fo', 'fadeOut', null, v => v + ' ms'); bind('#i-len', 'len', null, v => Math.round(v * 100) + '%');
+  const takeTo = k => { if (!sprites[k]){ toast('That take is still loading.'); return; } setCue(sel, {take: k}); previewCue(sel); };
+  $('#i-prev').onclick = () => takeTo((st.take + M.takes - 1) % M.takes);
+  $('#i-next').onclick = () => takeTo((st.take + 1) % M.takes);
+  $('#i-regen').onclick = () => regen();
+  box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => setCue(sel, {shift: cs(sel).shift + +b.dataset.n}));
+  $('#i-hear').onclick = () => previewCue(sel);
+  $('#i-go').onclick = () => { seek(t0 - 1.5); setTimeout(() => vid.play(), 60); };
+  $('#i-mute').onclick = () => setCue(sel, {mute: !cs(sel).mute});
+  $('#i-solo').onclick = () => { solo.has(sel) ? solo.delete(sel) : solo.add(sel); changed(); };
+  $('#i-reset').onclick = () => { snapshot(); delete S.cues[sel]; changed(); };
+  $('#i-close').onclick = () => { sel = null; document.querySelectorAll('.cue.sel').forEach(e => e.classList.remove('sel')); renderInspector(); };
+}
+function regen(){
+  if (!sel) return;
+  const st = cs(sel);
+  for (let i = 1; i < M.takes; i++){ const k = (st.take + i) % M.takes; if (sprites[k]){ setCue(sel, {take: k}); previewCue(sel); return; } }
+  toast('Other takes are still loading.');
+}
+
+// ---------- mixer ----------
+[['music', '#k-music', '#o-music'], ['fx', '#k-fx', '#o-fx'], ['master', '#k-master', '#o-master']].forEach(([k, r, o]) => {
+  const el = $(r);
+  el.addEventListener('pointerdown', () => snapshot());
+  el.addEventListener('input', () => { S[k] = +el.value; $(o).textContent = dbf(S[k]); changed({noDraw: true, live: true}); if (k === 'music') drawMusicWave(); });
+});
+function syncKnobs(){ [['music', '#k-music', '#o-music'], ['fx', '#k-fx', '#o-fx'], ['master', '#k-master', '#o-master']].forEach(([k, r, o]) => { $(r).value = S[k] || 0; $(o).textContent = dbf(S[k] || 0); }); }
+$('#zoom').addEventListener('input', () => { const sc = $('#scroller'), mid = (sc.scrollLeft + sc.clientWidth / 2) / pps; fitZoom(); drawTimeline(); sc.scrollLeft = mid * pps - sc.clientWidth / 2; });
+const ro = new ResizeObserver(() => { if (M){ fitZoom(); drawTimeline(); } }); ro.observe($('#scroller'));
+
+$('#undo').onclick = undo;
+function undo(){ if (!history.length) return; S = JSON.parse(history.pop()); $('#undo').disabled = !history.length; syncKnobs(); buildHeads(); changed(); }
+$('#reset').onclick = () => { snapshot(); S = blank(); solo.clear(); laneSolo.clear(); syncKnobs(); buildHeads(); changed(); toast('Back to the original mix. Undo brings your edits back.'); };
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S, null, 1)); toast('Settings copied. Paste them to Claude to render this mix.'); } catch(e){ toast('Copy was blocked here. Use Save mix instead.'); } };
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea,select,button')) return;
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); }
+  else if (e.key.toLowerCase() === 'r' && sel && !e.metaKey && !e.ctrlKey){ regen(); }
+  else if (e.key === 'Escape'){ sel = null; drawTimeline(); renderInspector(); }
+});
+
+// ---------- save, load, export ----------
+async function initCaps(){
+  for (let i = 0; i < 30 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+  if (!(window.claude && window.claude.use)) { $('#save').disabled = true; status('Saving is not available in this view; your edits are kept in this browser.'); return; }
+  claude.use('db').then(async d => {
+    db = d;
+    if (!db){ $('#save').disabled = true; return; }
+    const timer = setTimeout(() => status('Could not reach saved mixes yet. Your edits are kept in this browser.'), 10000);
+    try {
+      const snap = await db.doc('mix/current').get(); clearTimeout(timer);
+      if (snap.exists){
+        const data = snap.data(); let local = null; try { local = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
+        if (!local || (data.savedAt || 0) >= (local.t || 0)){
+          S = Object.assign(blank(), JSON.parse(data.settings)); dirty = false; syncKnobs(); buildHeads(); drawTimeline(); renderInspector(); applyBus();
+          status('Loaded the saved mix from ' + new Date(data.savedAt).toLocaleString() + '.');
+        }
+      }
+    } catch(e){ clearTimeout(timer); }
+  });
+  claude.use('downloads').then(d => { downloads = d; if (d) $('#export').hidden = false; });
+}
+$('#save').onclick = async () => {
+  if (!db){ toast('Saving is not available in this view.'); return; }
+  const b = $('#save'); b.disabled = true; b.textContent = 'Saving…';
+  try { await db.doc('mix/current').set({settings: JSON.stringify(S), savedAt: Date.now()}); dirty = false; status(); toast('Mix saved. Ask Claude to render the final video.'); }
+  catch(e){ toast(e && e.code === 'invalid_argument' ? 'You can view this mix but not save it.' : 'Saving failed. Try again in a moment.'); }
+  b.disabled = false; b.textContent = 'Save mix';
+};
+$('#export').onclick = async () => {
+  if (!downloads) return;
+  if (sprites.filter(Boolean).length < M.takes){ toast('Still loading takes. Try again in a moment.'); return; }
+  const b = $('#export'); b.disabled = true; b.textContent = 'Rendering…';
+  try {
+    const sr = 48000, len = Math.round(M.duration * sr), oc = new OfflineAudioContext(2, len, sr);
+    const lim = oc.createDynamicsCompressor(); lim.threshold.value = -1.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.08;
+    const mg = oc.createGain(); mg.gain.value = lin(M.masterDb + S.master); mg.connect(lim).connect(oc.destination);
+    const fx = oc.createGain(); fx.gain.value = lin(S.fx); fx.connect(mg);
+    const ms = oc.createBufferSource(); ms.buffer = musicBuf; const mug = oc.createGain(); mug.gain.value = lin(M.musicDb + S.music); ms.connect(mug).connect(mg); ms.start(0);
+    const lg = {}; M.lanes.forEach(l => { lg[l.id] = oc.createGain(); lg[l.id].gain.value = lin(S.lanes[l.id] || 0); lg[l.id].connect(fx); });
+    M.cues.forEach(c => { if (!cs(c.id).mute) scheduleCue(c, oc, lg[c.lane], 0, 0, 0); });
+    const out = await oc.startRendering();
+    const wav = toWav(out), zip = makeZip('orchestra-trailer-mix.wav', wav);
+    await downloads.save({filename: 'orchestra-trailer-mix.zip', data: new Blob([zip])});
+    toast('Exported. The zip holds a 48 kHz WAV of this mix.');
+  } catch(e){ if (!e || e.code !== 'declined') toast('Export did not finish. Try again.'); }
+  b.disabled = false; b.textContent = 'Export WAV';
+};
+function toWav(buf){
+  const n = buf.length, ch = 2, out = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+  out.setUint32(24, buf.sampleRate, true); out.setUint32(28, buf.sampleRate * ch * 2, true); out.setUint16(32, ch * 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * ch * 2, true);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1); let p = 44;
+  for (let i = 0; i < n; i++){ for (const d of [L, R]){ const v = Math.max(-1, Math.min(1, d[i])); out.setInt16(p, v < 0 ? v * 0x8000 : v * 0x7fff, true); p += 2; } }
+  return new Uint8Array(out.buffer);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(d){ let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(name, data){
+  const nm = new TextEncoder().encode(name), crc = crc32(data), sz = data.length;
+  const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x5A21, true);
+  lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true);
+  const cd = new DataView(new ArrayBuffer(46)); cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(14, 0x5A21, true);
+  cd.setUint32(16, crc, true); cd.setUint32(20, sz, true); cd.setUint32(24, sz, true); cd.setUint16(28, nm.length, true); cd.setUint32(42, 0, true);
+  const cdOff = 30 + nm.length + sz, cdLen = 46 + nm.length;
+  const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, 1, true); end.setUint16(10, 1, true); end.setUint32(12, cdLen, true); end.setUint32(16, cdOff, true);
+  const out = new Uint8Array(cdOff + cdLen + 22); let p = 0;
+  for (const part of [new Uint8Array(lh.buffer), nm, data, new Uint8Array(cd.buffer), nm, new Uint8Array(end.buffer)]){ out.set(part, p); p += part.length; }
+  return out;
+}
+
+load().catch(e => { $('#lmsg').textContent = 'Could not load the sounds. Reload the page to try again.'; console.error(e); });
+}
+</script>
+</body>
+</html>

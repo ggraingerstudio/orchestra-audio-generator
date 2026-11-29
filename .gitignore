@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+.env
+*.local.json
+# generated and downloaded audio stays out of git
+takes/
+*.wav
+*.mp3
+*.mp4
