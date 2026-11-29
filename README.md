@@ -10,7 +10,11 @@ A full plugin for [Orchestra](https://github.com/ggraingerstudio/orchestra): dro
 
 Spec stage. Spec: Audio plugin · Spec v0.1 (Claude Docs).
 
-`reference/` holds the trailer sound editor the UI starts from (`trailer-editor.html`) and its cue manifest (`trailer-manifest.json`). It is reference only: the plugin UI is being rebuilt in Orchestra's Nocturne style.
+Two specs: **Audio plugin · Spec v0.1** (Claude Docs) is current and covers the flow, sound sources, bring-your-own libraries and the UI. `reference/audio-engine-spec.md` (v0) covers the engine: session model, JSON-RPC API, bridge and milestones M0 to M6. Where they disagree, v0.1 wins.
+
+`reference/` is reference only:
+- `trailer-sound-scripts/`: the Python synthesis scripts that made the Orchestra trailer audio (Nov 23). They are the seed for M0. Paths are still hard-coded to `/root/snd`.
+- `trailer-editor.html` + `trailer-manifest.json`: the trailer sound editor the UI starts from, to be rebuilt in Orchestra's Nocturne style.
 
 ## Licences of sounds
 
