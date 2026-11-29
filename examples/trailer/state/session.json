@@ -1,0 +1,4185 @@
+{
+ "format": "orchestra-audio/1",
+ "sampleRate": 48000,
+ "duration": 71.533,
+ "length": 72.0,
+ "tempo": {
+  "bpm": 120,
+  "key": "D",
+  "beatOffset": 9.0
+ },
+ "video": {
+  "path": "inputs/cut.mp4",
+  "offset": 0.0
+ },
+ "lanes": [
+  {
+   "id": "hum",
+   "name": "Orb hum",
+   "gainDb": -4.0
+  },
+  {
+   "id": "orb",
+   "name": "Orb",
+   "gainDb": -2.0
+  },
+  {
+   "id": "ui",
+   "name": "Interface",
+   "gainDb": 7.0
+  },
+  {
+   "id": "music",
+   "name": "Musical",
+   "gainDb": -2.0
+  },
+  {
+   "id": "motion",
+   "name": "Motion",
+   "gainDb": -5.5
+  }
+ ],
+ "cues": [
+  {
+   "id": "orb-arrive",
+   "label": "Orb arrives",
+   "lane": "orb",
+   "t": 0.5,
+   "baseDb": -7.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.arrive",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 537020678
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1459976592
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1309419562
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 957028540
+    }
+   ],
+   "take": "c",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-wait",
+   "label": "Hum \u00b7 waiting",
+   "lane": "hum",
+   "t": 1.6,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 1.6,
+     "end": 5.5,
+     "fade_in": null,
+     "fade_out": [
+      5.1,
+      5.5
+     ]
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1835815966
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 443245704
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 56767794
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1952777636
+    }
+   ],
+   "take": "b",
+   "gainDb": -10.0,
+   "fadeIn": 1.37,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-listen",
+   "label": "Hum \u00b7 listening",
+   "lane": "hum",
+   "t": 5.1,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 5.1,
+     "end": 7.8,
+     "fade_in": [
+      5.1,
+      5.5
+     ],
+     "fade_out": [
+      7.45,
+      7.8
+     ]
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1872995428
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 413439218
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 28165448
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1990915550
+    }
+   ],
+   "take": "a",
+   "gainDb": -14.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-think",
+   "label": "Hum \u00b7 thinking",
+   "lane": "hum",
+   "t": 7.45,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 7.45,
+     "end": 9.25,
+     "fade_in": [
+      7.45,
+      7.8
+     ],
+     "fade_out": null
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 498293050
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1790208428
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1941780502
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 79300736
+    }
+   ],
+   "take": "a",
+   "gainDb": -13.5,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-work-1",
+   "label": "Hum \u00b7 working",
+   "lane": "hum",
+   "t": 40.7,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 40.7,
+     "end": 43.4,
+     "fade_in": null,
+     "fade_out": null
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1024358026
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1242121756
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1392514982
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 604448560
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-work-2",
+   "label": "Hum \u00b7 working",
+   "lane": "hum",
+   "t": 45.8,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 45.8,
+     "end": 47.3,
+     "fade_in": null,
+     "fade_out": [
+      46.9,
+      47.3
+     ]
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1061734611
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1213200453
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1363585535
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 641833321
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-needs",
+   "label": "Hum \u00b7 needs you",
+   "lane": "hum",
+   "t": 46.9,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 46.9,
+     "end": 50.4,
+     "fade_in": [
+      46.9,
+      47.3
+     ],
+     "fade_out": null
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1526429385
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 771507807
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 888477669
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1139943283
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-work-3",
+   "label": "Hum \u00b7 working",
+   "lane": "hum",
+   "t": 56.8,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 56.8,
+     "end": 62.1,
+     "fade_in": null,
+     "fade_out": null
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1049273060
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1234014834
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1350878152
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 662958942
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hum-end",
+   "label": "Hum \u00b7 waiting",
+   "lane": "hum",
+   "t": 68.2,
+   "baseDb": -16.0,
+   "wet": 1.5,
+   "reverb": "long",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hum",
+    "params": {
+     "start": 68.2,
+     "end": 71.5,
+     "fade_in": null,
+     "fade_out": null
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1164017691
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 845590669
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 728752439
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1550373281
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-bar-in",
+   "label": "Bar slides up",
+   "lane": "motion",
+   "t": 4.0,
+   "baseDb": -25.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.8,
+     "lo": 400,
+     "hi": 1800,
+     "p0": -0.3,
+     "p1": 0.2,
+     "seed": 3
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 538402644
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1460694978
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1310277240
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 958271214
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "typing",
+   "label": "Typing the prompt",
+   "lane": "ui",
+   "t": 5.33,
+   "baseDb": -17.0,
+   "wet": 0.08,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.typing",
+    "params": {
+     "text": "start a brand project for Kiln",
+     "start": 5.35,
+     "end": 7.1
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 158111826
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2120984772
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1734539646
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 275106280
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-send",
+   "label": "Enter",
+   "lane": "ui",
+   "t": 7.4,
+   "baseDb": -11.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1772512861
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 513889995
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 128452465
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1890531303
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "orb-send",
+   "label": "Orb send",
+   "lane": "orb",
+   "t": 7.4,
+   "baseDb": -9.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.send",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1561415453
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 706117515
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 857681457
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1142431399
+    }
+   ],
+   "take": "a",
+   "gainDb": 2.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-bar-out",
+   "label": "Bar slides away",
+   "lane": "motion",
+   "t": 8.5,
+   "baseDb": -27.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.7,
+     "lo": 500,
+     "hi": 2000,
+     "p0": 0.2,
+     "p1": -0.3,
+     "seed": 5
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1033287522
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1251051508
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1402525262
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 614459096
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "orb-shock",
+   "label": "Orb shockwave",
+   "lane": "orb",
+   "t": 8.98,
+   "baseDb": -2.0,
+   "wet": 0.45,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.shock",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 828410850
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1181203316
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1601104590
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 678025816
+    }
+   ],
+   "take": "a",
+   "gainDb": 3.5,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "typing-sub",
+   "label": "Subtitle types on",
+   "lane": "ui",
+   "t": 9.98,
+   "baseDb": -27.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.typing",
+    "params": {
+     "text": "A GN RMWR O EINWR",
+     "start": 10.0,
+     "end": 11.3,
+     "count": 17,
+     "quiet": true
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1916316097
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 88054103
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 473352429
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1798436987
+    }
+   ],
+   "take": "d",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "deep-studio",
+   "label": "Swoop to the Studio",
+   "lane": "motion",
+   "t": 11.85,
+   "baseDb": -9.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh_deep",
+    "params": {
+     "dur": 1.5,
+     "seed": 4
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1769874597
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 511251507
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 124798345
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1886876959
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-cover-1",
+   "label": "Cover settles 1",
+   "lane": "ui",
+   "t": 12.5,
+   "baseDb": -14.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 802699693
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1491011899
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1104566401
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 919693335
+    }
+   ],
+   "take": "a",
+   "gainDb": -8.5,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-cover-2",
+   "label": "Cover settles 2",
+   "lane": "ui",
+   "t": 13.0,
+   "baseDb": -14.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 765364212
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1520023394
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1133569752
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 882366030
+    }
+   ],
+   "take": "a",
+   "gainDb": -9.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-cover-3",
+   "label": "Cover settles 3",
+   "lane": "ui",
+   "t": 13.5,
+   "baseDb": -14.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 744287683
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1532747093
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1112706287
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 894811257
+    }
+   ],
+   "take": "a",
+   "gainDb": -9.5,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hover-kiln",
+   "label": "Hover Kiln",
+   "lane": "ui",
+   "t": 14.4,
+   "baseDb": -15.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hover",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1249250583
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1030831489
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 611871803
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1400855725
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-kiln",
+   "label": "Click Kiln",
+   "lane": "ui",
+   "t": 16.3,
+   "baseDb": -10.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1682786039
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 323647073
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 172173275
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2101614413
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "book-open",
+   "label": "Book opens",
+   "lane": "motion",
+   "t": 16.35,
+   "baseDb": -8.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.book_open",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 434560950
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1860300576
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 2011741850
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 15699468
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "swell-spread-in",
+   "label": "Book spread fades in",
+   "lane": "motion",
+   "t": 18.6,
+   "baseDb": -21.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.swell",
+    "params": {
+     "dur": 0.8,
+     "reverse": true
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 2040017109
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 245301315
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 395727353
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1620140399
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "swell-spread-out",
+   "label": "Book spread fades out",
+   "lane": "motion",
+   "t": 19.6,
+   "baseDb": -21.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.swell",
+    "params": {
+     "dur": 1.0,
+     "reverse": false
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 670075835
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1358412589
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1241442967
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1056561665
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-sections",
+   "label": "Research sections appear",
+   "lane": "motion",
+   "t": 21.0,
+   "baseDb": -24.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.7,
+     "lo": 500,
+     "hi": 2200,
+     "p0": -0.4,
+     "p1": 0.1,
+     "seed": 6
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 802647398
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1490050544
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1104743498
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 920534236
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-1",
+   "label": "Reference lands 1",
+   "lane": "music",
+   "t": 21.5,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1739595568
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 280440742
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 163479068
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2126073482
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-2",
+   "label": "Reference lands 2",
+   "lane": "music",
+   "t": 22.0,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 2
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1710661993
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 317821439
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 200851525
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2097148115
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-3",
+   "label": "Reference lands 3",
+   "lane": "music",
+   "t": 22.5,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 4
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1681181534
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 322173896
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 171616882
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2101189348
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-4",
+   "label": "Reference lands 4",
+   "lane": "music",
+   "t": 23.0,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 6
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1635507675
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 377285965
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 259374327
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2020772961
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-5",
+   "label": "Reference lands 5",
+   "lane": "music",
+   "t": 23.5,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1622783980
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 398362490
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 246929088
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2041636438
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-6",
+   "label": "Reference lands 6",
+   "lane": "music",
+   "t": 24.0,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 2
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1660881333
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 368589091
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 217147545
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2079741967
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-7",
+   "label": "Reference lands 7",
+   "lane": "music",
+   "t": 24.5,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 4
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1664967554
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 339366676
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 221446830
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2050241080
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-8",
+   "label": "Reference lands 8",
+   "lane": "music",
+   "t": 25.0,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 6
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1751196863
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 526783529
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 107955603
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1902671109
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-ref-9",
+   "label": "Reference lands 9",
+   "lane": "music",
+   "t": 25.5,
+   "baseDb": -13.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1772310152
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 514096670
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 128790436
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1890197298
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-pullback",
+   "label": "Camera pulls back",
+   "lane": "motion",
+   "t": 26.0,
+   "baseDb": -24.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.8,
+     "lo": 400,
+     "hi": 1600,
+     "p0": 0.3,
+     "p1": -0.3,
+     "seed": 7
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1352216742
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 664666160
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1050104202
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1234198812
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-paper",
+   "label": "Paper card appears",
+   "lane": "ui",
+   "t": 26.5,
+   "baseDb": -15.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1004017065
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1289692479
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1440117893
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 584139795
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-interpret",
+   "label": "Click Interpret",
+   "lane": "ui",
+   "t": 27.3,
+   "baseDb": -7.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 358020229
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1649525779
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 2069403049
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 207594815
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "harp-wires",
+   "label": "Wires draw",
+   "lane": "music",
+   "t": 27.45,
+   "baseDb": -7.0,
+   "wet": 0.45,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.harp",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1326558967
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 941006433
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 555732955
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1444478797
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pencil",
+   "label": "Text writes in",
+   "lane": "ui",
+   "t": 28.3,
+   "baseDb": -20.0,
+   "wet": 0.15,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pencil",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1337379840
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 951188630
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 565751084
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1455398330
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pop-pill-1",
+   "label": "Pill: Hand-thrown",
+   "lane": "ui",
+   "t": 28.5,
+   "baseDb": -12.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pop",
+    "params": {
+     "pitch": 1.0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1274738759
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1023264977
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 636787051
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1391700477
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pop-pill-2",
+   "label": "Pill: Warm clay",
+   "lane": "ui",
+   "t": 29.0,
+   "baseDb": -12.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pop",
+    "params": {
+     "pitch": 1.12
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1237075486
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1052472968
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 665986866
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1354045348
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pop-pill-3",
+   "label": "Pill: Quiet serif",
+   "lane": "ui",
+   "t": 29.5,
+   "baseDb": -12.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pop",
+    "params": {
+     "pitch": 1.24
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1216228393
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1064901823
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 644893957
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1366785427
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-glide",
+   "label": "Camera glides right",
+   "lane": "motion",
+   "t": 29.9,
+   "baseDb": -24.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.8,
+     "lo": 450,
+     "hi": 1800,
+     "p0": -0.3,
+     "p1": 0.4,
+     "seed": 8
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1613585278
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 388656104
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 237189714
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2032405188
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "deep-create",
+   "label": "Sweep to Create",
+   "lane": "motion",
+   "t": 31.4,
+   "baseDb": -12.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh_deep",
+    "params": {
+     "dur": 1.3,
+     "seed": 13
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 315074507
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1707120477
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 2093598439
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 198112881
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-seat-1",
+   "label": "Click Brand Kit",
+   "lane": "ui",
+   "t": 32.8,
+   "baseDb": -9.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1688539911
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 329393041
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 179008043
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2108441277
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-seat-1",
+   "label": "Brand Kit switches on",
+   "lane": "music",
+   "t": 32.82,
+   "baseDb": -12.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 455146835
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1814547909
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1965988991
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 36285673
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-seat-2",
+   "label": "Click Logo",
+   "lane": "ui",
+   "t": 33.3,
+   "baseDb": -9.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1726197086
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 300195272
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 149802098
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2146106596
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-seat-2",
+   "label": "Logo switches on",
+   "lane": "music",
+   "t": 33.32,
+   "baseDb": -12.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 2
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 426132234
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1851880348
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 2003313190
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 7279280
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-seat-3",
+   "label": "Click Motion",
+   "lane": "ui",
+   "t": 33.8,
+   "baseDb": -9.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1730266985
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 270989311
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 154117701
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2116589267
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-seat-3",
+   "label": "Motion switches on",
+   "lane": "music",
+   "t": 33.82,
+   "baseDb": -12.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 4
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 413411645
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1872959915
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1990871057
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 28145799
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-seat-4",
+   "label": "Click Slide Deck",
+   "lane": "ui",
+   "t": 34.3,
+   "baseDb": -9.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1651429868
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 359260538
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 207663296
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2070380630
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-seat-4",
+   "label": "Slide Deck switches on",
+   "lane": "music",
+   "t": 34.32,
+   "baseDb": -12.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 7
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 501956536
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1793855278
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1944411796
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 81948162
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "lock-in",
+   "label": "Lock in",
+   "lane": "ui",
+   "t": 34.85,
+   "baseDb": -9.0,
+   "wet": 0.4,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.lock",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 67878975
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1930227881
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1778753811
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 486707589
+    }
+   ],
+   "take": "a",
+   "gainDb": -12.0,
+   "fadeIn": 0.2,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-pan",
+   "label": "Camera pans",
+   "lane": "motion",
+   "t": 37.5,
+   "baseDb": -24.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.8,
+     "lo": 400,
+     "hi": 1700,
+     "p0": 0.3,
+     "p1": -0.3,
+     "seed": 14
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1331090618
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 944890924
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 559461782
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1449100544
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "hover-menu",
+   "label": "Menu opens",
+   "lane": "ui",
+   "t": 38.5,
+   "baseDb": -14.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.hover",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1671792401
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 346208135
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 229369405
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2058147499
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-create",
+   "label": "Click Create deliverable",
+   "lane": "ui",
+   "t": 39.2,
+   "baseDb": -10.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1413881036
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 591473754
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 977829344
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1297042806
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-new",
+   "label": "New deliverable card",
+   "lane": "ui",
+   "t": 39.5,
+   "baseDb": -14.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1897291901
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 101798123
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 521666897
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1746874823
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "swell-out-create",
+   "label": "Board fades out",
+   "lane": "motion",
+   "t": 40.4,
+   "baseDb": -21.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.swell",
+    "params": {
+     "dur": 1.0,
+     "reverse": false
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 145317911
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2142130305
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1722220859
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 295711149
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "droplet-1",
+   "label": "Droplet 1 (orange, up)",
+   "lane": "music",
+   "t": 41.46,
+   "baseDb": -12.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.droplet",
+    "params": {
+     "note_name": "A5",
+     "pan_pos": 0.0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 234213604
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2062737522
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1677439432
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 352092510
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "droplet-2",
+   "label": "Droplet 2 (lilac, right)",
+   "lane": "music",
+   "t": 41.66,
+   "baseDb": -12.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.droplet",
+    "params": {
+     "note_name": "D6",
+     "pan_pos": 0.55
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 263417533
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2025086507
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1639780241
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 381304583
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "droplet-3",
+   "label": "Droplet 3 (pink, down)",
+   "lane": "music",
+   "t": 41.86,
+   "baseDb": -12.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.droplet",
+    "params": {
+     "note_name": "F#6",
+     "pan_pos": -0.1
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 242287754
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2037789724
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1618961830
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 393762096
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "droplet-4",
+   "label": "Droplet 4 (green, left)",
+   "lane": "music",
+   "t": 42.06,
+   "baseDb": -12.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.droplet",
+    "params": {
+     "note_name": "A6",
+     "pan_pos": -0.55
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 188617231
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2084119193
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1697674019
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 305611701
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-dock-in",
+   "label": "Dock slides in",
+   "lane": "motion",
+   "t": 43.0,
+   "baseDb": -23.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.8,
+     "lo": 500,
+     "hi": 2000,
+     "p0": -0.2,
+     "p1": 0.6,
+     "seed": 15
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1793288057
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 501503983
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 82642517
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1944729283
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-output-1",
+   "label": "Output card 1",
+   "lane": "music",
+   "t": 44.0,
+   "baseDb": -18.0,
+   "wet": 0.4,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 923322875
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1074788717
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1493608663
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 771856449
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-output-2",
+   "label": "Output card 2",
+   "lane": "music",
+   "t": 44.5,
+   "baseDb": -18.0,
+   "wet": 0.4,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 2
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 894334882
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1112098612
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1530926734
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 742860312
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pluck-output-3",
+   "label": "Output card 3",
+   "lane": "music",
+   "t": 45.0,
+   "baseDb": -18.0,
+   "wet": 0.4,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pluck",
+    "params": {
+     "degree": 4
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 881597845
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1133194499
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1518501049
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 763710511
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-dock-out",
+   "label": "Dock collapses",
+   "lane": "motion",
+   "t": 46.0,
+   "baseDb": -25.0,
+   "wet": 0.3,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.7,
+     "lo": 500,
+     "hi": 1800,
+     "p0": 0.6,
+     "p1": -0.1,
+     "seed": 16
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 2021859119
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 260321209
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 378371587
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1636454037
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "pop-needs",
+   "label": "Needs you pill",
+   "lane": "ui",
+   "t": 47.0,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.pop",
+    "params": {
+     "pitch": 0.9
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 600696640
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1422579670
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1304659564
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 985970426
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-pill",
+   "label": "Click the pill",
+   "lane": "ui",
+   "t": 47.55,
+   "baseDb": -10.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 249061569
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 2044678231
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1624637933
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 399585659
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "click-answer",
+   "label": "Pick Clay and chalk",
+   "lane": "ui",
+   "t": 48.8,
+   "baseDb": -10.0,
+   "wet": 0.1,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.click",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 2113858464
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 184146742
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 334531212
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1693956634
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "chime-done",
+   "label": "Orb turns green",
+   "lane": "orb",
+   "t": 49.3,
+   "baseDb": -8.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.chime",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1368825034
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 647081052
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1066991078
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1218432368
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "swell-out-work",
+   "label": "Fade before the work",
+   "lane": "motion",
+   "t": 50.4,
+   "baseDb": -22.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.swell",
+    "params": {
+     "dur": 1.0,
+     "reverse": false
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1538490131
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 750014341
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 901586495
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1119497897
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-fly-1",
+   "label": "Brand spec flies in",
+   "lane": "motion",
+   "t": 51.1,
+   "baseDb": -17.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.6,
+     "lo": 600,
+     "hi": 2600,
+     "p0": 0.6,
+     "p1": -0.4,
+     "seed": 20
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 722687635
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1544840709
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1159542719
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 840566569
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-fly-2",
+   "label": "Logo flies in",
+   "lane": "motion",
+   "t": 52.8,
+   "baseDb": -17.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.6,
+     "lo": 600,
+     "hi": 2600,
+     "p0": 0.6,
+     "p1": -0.4,
+     "seed": 21
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 693496010
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1582487644
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1197181414
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 811383152
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-fly-3",
+   "label": "Deck flies in",
+   "lane": "motion",
+   "t": 54.1,
+   "baseDb": -17.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.6,
+     "lo": 600,
+     "hi": 2600,
+     "p0": 0.6,
+     "p1": -0.4,
+     "seed": 22
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 681018109
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1603318379
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1184490449
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 832492359
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-fly-4",
+   "label": "Motion flies in",
+   "lane": "motion",
+   "t": 55.3,
+   "baseDb": -17.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.6,
+     "lo": 600,
+     "hi": 2600,
+     "p0": 0.6,
+     "p1": -0.4,
+     "seed": 23
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 769168504
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1524606190
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1138160980
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 886162882
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-deck",
+   "label": "Deck slides settle",
+   "lane": "ui",
+   "t": 54.45,
+   "baseDb": -18.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 515312876
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1773157498
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1891200448
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 129916246
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "deep-tools",
+   "label": "Cut to the tools",
+   "lane": "motion",
+   "t": 56.9,
+   "baseDb": -14.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh_deep",
+    "params": {
+     "dur": 1.2,
+     "seed": 30
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1031401308
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1249828810
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 1400344176
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 611368678
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-tool-1",
+   "label": "Figma lights up",
+   "lane": "music",
+   "t": 57.9,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 0
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1594824247
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 671622817
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 822179611
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1174816653
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-tool-2",
+   "label": "Paper lights up",
+   "lane": "music",
+   "t": 58.2,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 1
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1565108334
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 709794040
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 860342594
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1145108948
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-tool-3",
+   "label": "Photoshop lights up",
+   "lane": "music",
+   "t": 58.5,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 2
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1552663129
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 730657487
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 847618933
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1166185443
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-tool-4",
+   "label": "Illustrator lights up",
+   "lane": "music",
+   "t": 58.8,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 4
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1506071772
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 784589898
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 936031728
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1087210854
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-tool-5",
+   "label": "Blender lights up",
+   "lane": "music",
+   "t": 59.1,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 5
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1476837099
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 788631165
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 906551239
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1091563345
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "mallet-tool-6",
+   "label": "ElevenLabs lights up",
+   "lane": "music",
+   "t": 59.4,
+   "baseDb": -13.0,
+   "wet": 0.35,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.marimba",
+    "params": {
+     "degree": 7
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1514143922
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 759640100
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 877552030
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1128878344
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "swell-out-tools",
+   "label": "Tools fade out",
+   "lane": "motion",
+   "t": 61.4,
+   "baseDb": -22.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.swell",
+    "params": {
+     "dur": 1.0,
+     "reverse": false
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1812825565
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 453686603
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 33809649
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1963250791
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "swell-in-book",
+   "label": "Book spread returns",
+   "lane": "motion",
+   "t": 61.9,
+   "baseDb": -23.0,
+   "wet": 0.5,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.swell",
+    "params": {
+     "dur": 1.0,
+     "reverse": true
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1194210910
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 807995080
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 689985394
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1579640804
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "whoosh-shelf",
+   "label": "Shelf fans out",
+   "lane": "motion",
+   "t": 64.0,
+   "baseDb": -22.0,
+   "wet": 0.25,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.whoosh",
+    "params": {
+     "dur": 0.7,
+     "lo": 300,
+     "hi": 1200,
+     "p0": -0.2,
+     "p1": 0.2,
+     "seed": 31
+    }
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1781520898
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 489220756
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 69319470
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1931905976
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "settle-shelf",
+   "label": "Covers settle",
+   "lane": "ui",
+   "t": 64.45,
+   "baseDb": -16.0,
+   "wet": 0.2,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.settle",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1662517800
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 337588926
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 219570948
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 2047955858
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  },
+  {
+   "id": "chime-end",
+   "label": "End title chime",
+   "lane": "orb",
+   "t": 67.0,
+   "baseDb": -6.0,
+   "wet": 0.6,
+   "reverb": "room",
+   "generator": {
+    "type": "recipe",
+    "recipe": "trailer.chime",
+    "params": {}
+   },
+   "takes": [
+    {
+     "id": "a",
+     "variant": 0,
+     "seed": 1210311006
+    },
+    {
+     "id": "b",
+     "variant": 1,
+     "seed": 1059377608
+    },
+    {
+     "id": "c",
+     "variant": 2,
+     "seed": 640516210
+    },
+    {
+     "id": "d",
+     "variant": 3,
+     "seed": 1361752292
+    }
+   ],
+   "take": "a",
+   "gainDb": 0.0,
+   "fadeIn": 0.0,
+   "fadeOut": 0.0,
+   "len": 1.0,
+   "shift": 0.0,
+   "mute": false
+  }
+ ],
+ "music": {
+  "generator": {
+   "type": "recipe",
+   "recipe": "trailer.music2",
+   "params": {}
+  },
+  "seed": 0,
+  "baseDb": -10.0,
+  "gainDb": 0.0
+ },
+ "fx": {
+  "gainDb": 0.0
+ },
+ "master": {
+  "baseDb": 4.05704606407284,
+  "gainDb": -3.0,
+  "endFade": 0.3,
+  "limiter": {
+   "ceiling": 0.84
+  }
+ }
+}

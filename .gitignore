@@ -8,3 +8,8 @@ takes/
 *.wav
 *.mp3
 *.mp4
+.venv/
+__pycache__/
+# render cache and deliverables (re-render from state/session.json)
+examples/*/takes/
+examples/*/out/
