@@ -47,7 +47,7 @@ body {
 }
 button, input, select { font: inherit; color: inherit; }
 .mono { font-family: var(--mono); font-size: 12px; }
-.label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+.label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
 
 /* ---- controls: every one eases colour and scale over about a fifth of a second ---- */
 button, input, a {
@@ -120,7 +120,7 @@ main { padding: 24px; display: grid; gap: 16px; max-width: 1600px; margin: 0 aut
 .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .recipe { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--stroke); }
 .recipe code { font-family: var(--mono); font-size: 11px; color: var(--dim); word-break: break-word; }
-.flag { justify-self: start; font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--stroke); color: var(--dim); }
+.flag { justify-self: start; font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--stroke); color: var(--dim); }
 
 /* ---- timeline: the one surface here that scrolls, sideways, by design ---- */
 .tlwrap { overflow: hidden; }
@@ -133,20 +133,20 @@ main { padding: 24px; display: grid; gap: 16px; max-width: 1600px; margin: 0 aut
 .head .sw { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .head .ctl { display: flex; align-items: center; gap: 6px; }
 .head input[type='range'] { width: 64px; height: 20px; }
-.head output { font-family: var(--mono); font-size: 10.5px; color: var(--dim); min-width: 32px; }
-.head .chip { min-height: 22px; padding: 0 7px; font-size: 10.5px; }
+.head output { font-family: var(--mono); font-size: 11px; color: var(--dim); min-width: 32px; }
+.head .chip { min-height: 22px; padding: 0 7px; font-size: 11px; }
 .scroller { overflow-x: auto; overflow-y: hidden; position: relative; }
 .track { position: relative; }
 .ruler { position: relative; height: 52px; border-bottom: 1px solid var(--stroke); cursor: pointer; user-select: none; }
 .ruler .tick { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--stroke-strong); }
 .ruler .tick.big { height: 12px; }
-.ruler .sec { position: absolute; bottom: 14px; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; color: var(--dim); }
+.ruler .sec { position: absolute; bottom: 14px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--dim); }
 .ruler .scene { position: absolute; top: 4px; padding-left: 5px; border-left: 1px solid var(--stroke-strong); font-size: 11px; line-height: 14px; color: var(--dim); white-space: nowrap; overflow: hidden; }
 .lane { position: relative; border-bottom: 1px solid var(--stroke); }
 .lane.dimmed { opacity: 0.4; }
 .cue { position: absolute; border-radius: 4px; border: 1px solid; overflow: hidden; cursor: grab; touch-action: none; }
 .cue canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cue span { position: absolute; left: 5px; top: 1px; font-size: 10.5px; line-height: 13px; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 2px #000; }
+.cue span { position: absolute; left: 5px; top: 1px; font-size: 11px; line-height: 13px; white-space: nowrap; pointer-events: none; text-shadow: 0 1px 2px #000; }
 .cue.sel { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 3; }
 .cue.muted { opacity: 0.3; }
 .cue.pending { border-style: dashed; }
