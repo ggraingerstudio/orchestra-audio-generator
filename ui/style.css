@@ -155,6 +155,13 @@ main { padding: 24px; display: grid; gap: 16px; max-width: 1600px; margin: 0 aut
 .musicblock canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--amber); pointer-events: none; z-index: 5; }
 
+.design { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.design .sg-brief { flex: 1 1 220px; }
+.design input { width: 100%; min-height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--stroke); background: var(--fill); color: var(--ink); font: 14px var(--sans); }
+.design input::placeholder { color: var(--dim); }
+.recipe details summary { cursor: pointer; color: var(--ink); font-size: 12px; }
+.recipe details code { display: block; margin-top: 6px; }
+
 /* detected moments on the ruler: cuts as a full line, motion peaks as dots sized by strength */
 .ruler .cut { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--accent); pointer-events: none; }
 .ruler .peak { position: absolute; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--lilac); pointer-events: none; }

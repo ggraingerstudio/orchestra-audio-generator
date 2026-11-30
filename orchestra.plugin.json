@@ -2,7 +2,7 @@
   "contract": "1.0",
   "id": "audio-generator",
   "name": "Audio generator",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "kind": "full",
   "category": "Motion",
   "description": "Scores a video: a music track that follows the cut, with sound effects layered on top.",
@@ -46,6 +46,15 @@
       "name": "render_mix",
       "method": "render.mix",
       "description": "Render the mix, the limited final, the stems and the video with sound"
+    },
+    {
+      "name": "design_sound",
+      "method": "cue.design",
+      "description": "Redesign one sound from a description or feedback, such as 'softer and glassier'; Undo brings the old sound back",
+      "params": {
+        "id": "string",
+        "request": "string"
+      }
     },
     {
       "name": "regenerate_cue",

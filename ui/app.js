@@ -207,6 +207,7 @@ O.engine.on('job_done', ({ job, result, error, cancelled }) => {
   if (what === 'Rendering the mix') { showOutputs(result.files); toast('Rendered. The files are below.') }
   if (what === 'Finding moments') toast(`Found ${result.cuts.length} cuts and ${result.peaks.length} motion peaks. They are marked on the ruler.`)
   if (what === 'Suggesting sounds') showProposal(result)
+  if (what === 'Designing a sound') toast(`Redesigned as “${result.label}”. Undo brings the old sound back.`)
   status()
 })
 function track(job, what) { jobs.set(job, what); $('#progress').hidden = false }
@@ -408,6 +409,9 @@ function renderInspector() {
     <div class="sub label">${esc(lane ? lane.name : c.lane)} · starts ${t0.toFixed(2)} s${c.shift ? ` (moved ${c.shift > 0 ? '+' : ''}${Math.round(c.shift * 1000)} ms)` : ''}</div>
     <div class="takes"><span class="label">Take</span>${takes}<button class="pill primary" id="i-regen" title="Render a new take of this sound (R)">New take</button></div>
     ${!bufOf(c) ? '<p>This take is rendering.</p>' : ''}
+    <div class="design"><label class="sg-brief"><span class="label">Describe the sound you want</span>
+      <input id="i-ask" type="text" maxlength="1000" placeholder="Softer and glassier, like a drop in a bowl"></label>
+      <button class="pill" id="i-design" title="Claude designs a new sound for this moment; Undo brings the old one back">Redesign</button></div>
     <label class="row"><span>Level</span><input type="range" id="i-gain" min="-30" max="12" step="0.5" value="${c.gainDb || 0}"><output>${dbf(c.gainDb || 0)}</output></label>
     <label class="row"><span>Fade in</span><input type="range" id="i-fi" min="0" max="1.5" step="0.01" value="${c.fadeIn || 0}"><output>${Math.round((c.fadeIn || 0) * 1000)} ms</output></label>
     <label class="row"><span>Fade out</span><input type="range" id="i-fo" min="0" max="2" step="0.01" value="${c.fadeOut || 0}"><output>${Math.round((c.fadeOut || 0) * 1000)} ms</output></label>
@@ -417,7 +421,9 @@ function renderInspector() {
       <button class="pill warn${c.mute ? ' on' : ''}" id="i-mute" aria-pressed="${!!c.mute}">${c.mute ? 'Muted' : 'Mute'}</button>
       <button class="pill${solo.has(sel) ? ' on' : ''}" id="i-solo" aria-pressed="${solo.has(sel)}">Solo</button>
       <button class="pill" id="i-reset">Reset</button><button class="pill" id="i-close">Done</button></div>
-    <div class="recipe"><span class="label">Recipe</span><code>${esc(c.generator?.recipe || 'file')}${params ? ' · ' + esc(params) : ''}</code>
+    <div class="recipe">${c.generator?.type === 'synth'
+      ? `<span class="label">Designed sound</span><details><summary class="mono">${c.generator.patch.layers.length} layer${c.generator.patch.layers.length === 1 ? '' : 's'}, ${c.generator.patch.dur} s</summary><code>${esc(JSON.stringify(c.generator.patch))}</code></details>`
+      : `<span class="label">Recipe</span><code>${esc(c.generator?.recipe || 'file')}${params ? ' · ' + esc(params) : ''}</code>`}
       <span class="flag" title="Licences are flagged, not enforced">Licence: ${esc(c.licence || 'generated')}</span></div>`
 
   const bind = (q, key, out) => {
@@ -435,6 +441,15 @@ function renderInspector() {
   box.querySelectorAll('[data-take]').forEach((b) => b.addEventListener('click', () => pickTake(c, b.dataset.take)))
   box.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => setCue(c.id, { shift: Math.round(((c.shift || 0) + +b.dataset.n) * 1000) / 1000 })))
   $('#i-regen').onclick = () => newTake(c.id)
+  const design = async () => {
+    const request = $('#i-ask').value.trim()
+    if (!request) return $('#i-ask').focus()
+    previewWhenReady = c.id
+    $('#i-design').disabled = true
+    try { track((await call('cue.design', { id: c.id, request })).job, 'Designing a sound') } catch (e) { $('#i-design').disabled = false; toast(e.message) }
+  }
+  $('#i-design').onclick = design
+  $('#i-ask').addEventListener('keydown', (e) => { if (e.key === 'Enter') design() })
   $('#i-hear').onclick = () => previewCue(c.id)
   $('#i-go').onclick = () => { seek(t0 - 1.5); setTimeout(play, 60) }
   $('#i-mute').onclick = () => setCue(c.id, { mute: !c.mute })
@@ -481,7 +496,7 @@ function showProposal(r) {
   proposal = r
   const laneName = (id) => (laneOf(id) || r.lanes.find((l) => l.id === id) || { name: id }).name
   const rows = r.cues.map((c, i) => `<tr><td><input type="checkbox" data-i="${i}" checked aria-label="Add ${esc(c.label)}"></td>
-    <td class="mono">${fmt(c.t)}</td><td>${esc(laneName(c.lane))}</td><td>${esc(c.label)}</td><td class="mono">${esc(c.generator.recipe.split('.').pop())}</td></tr>`).join('')
+    <td class="mono">${fmt(c.t)}</td><td>${esc(laneName(c.lane))}</td><td>${esc(c.label)}</td><td class="mono">${esc(c.generator.type === 'synth' ? 'designed' : c.generator.recipe.split('.').pop())}</td></tr>`).join('')
   const problems = r.problems.length ? `<span class="label">Left out</span><ul class="sg-problems">${r.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''
   $('#sg-results').innerHTML = r.cues.length
     ? `<div class="sg-wrap"><table class="sg-list"><thead><tr><th></th><th>Time</th><th>Lane</th><th>Sound</th><th>Recipe</th></tr></thead><tbody>${rows}</tbody></table></div>

@@ -13,8 +13,10 @@ import traceback
 import zlib
 from pathlib import Path
 
+import soundfile as sf
+
 import recipes
-from core import analyze, render, suggest
+from core import analyze, render, suggest, synth
 
 VERSION = '0.2.0'
 
@@ -379,6 +381,66 @@ class Engine:
             return dict(lanes=lanes, cues=cues, problems=problems, moments=len(moments))
         return self._submit('cues.suggest', run)
 
+    def cue_design(self, id, request):
+        """Claude redesigns one sound as a synth patch from a description or feedback. The new sound
+        replaces the old one as one patch (one undo brings the old sound back)."""
+        if not isinstance(request, str) or not request.strip() or len(request) > 1000:
+            raise RpcError(-32602, 'describe the sound you want in 1 to 1000 characters')
+        with self.lock:
+            cue = copy.deepcopy(self.session['cues'][self._cue_index(id)])
+
+        def run(snap, root, progress):
+            root = Path(root)
+            g = cue['generator']
+            if g.get('type') == 'synth':
+                current = 'a synth patch: ' + json.dumps(g['patch'])
+            else:
+                meta = recipes.META.get(g.get('recipe'), {}) if recipes.get(g['recipe']) else {}
+                current = f"the recipe {g['recipe']} ({meta.get('about', '')}) with parameters {json.dumps(g.get('params', {}))}"
+            take = {t['id']: t for t in cue['takes']}[cue['take']]
+            f = render.take_file(root, cue, take)
+            measured = synth.measure(sf.read(f, always_2d=True)[0]) if f.exists() else None
+            frame = None
+            v = (snap.get('video') or {}).get('path')
+            ff = render.ffmpeg()
+            if v and ff and (root / v).is_file():
+                progress(0.05, 'saving the frame')
+                p = analyze.frames_at(ff, root / v, [min(snap['duration'] - 0.05, cue['t'] + cue.get('shift', 0))],
+                                      root / 'state' / 'frames' / 'design')[0]
+                frame = str(p.relative_to(root)).replace('\\', '/')
+            bf = root / 'state' / 'brief.md'
+            progress(0.15, 'Claude is designing the sound')
+            reply = self.claude(suggest.design_prompt(cue, request, bf.read_text(encoding='utf-8') if bf.exists() else '',
+                                                      frame, current, measured), root)
+            try:
+                parsed = suggest.parse_json(reply)
+            except ValueError as e:
+                raise RuntimeError(f'Could not read the design: {e}')
+            patch, problems = synth.check_patch(parsed.get('patch') if isinstance(parsed, dict) else None)
+            if patch is None:
+                raise RuntimeError('The design was refused: ' + '; '.join(problems)[:300])
+            progress(0.85, 'checking the sound')
+            m = synth.measure(synth.render(patch, 0, 1))
+            if m.get('silent'):
+                raise RuntimeError('The designed sound came out silent, so the old one was kept.')
+            label = parsed.get('label') if isinstance(parsed.get('label'), str) and 0 < len(parsed['label'].strip()) <= 60 else None
+            gen = dict(type='synth', patch=patch)
+            takes = suggest.new_takes(cue['id'], salt=f'{zlib.crc32(json.dumps(patch).encode())}/')
+            with self.lock:
+                i = self._cue_index(id)  # the session may have changed while Claude worked
+                ops = [dict(op='replace', path=f'/cues/{i}/generator', value=gen),
+                       dict(op='replace', path=f'/cues/{i}/takes', value=takes),
+                       dict(op='replace', path=f'/cues/{i}/take', value='a')]
+                if label:
+                    ops.append(dict(op='replace', path=f'/cues/{i}/label', value=label.strip()))
+                self.session_patch(ops)
+                new = copy.deepcopy(self.session['cues'][i])
+            render.take_audio(root, new, new['takes'][0])
+            fa = str(render.take_file(root, new, new['takes'][0]).relative_to(root)).replace('\\', '/')
+            self.emit('take_rendered', dict(cue=id, take='a', file=fa))
+            return dict(cue=id, label=new['label'], measured=m, before=measured, problems=problems)
+        return self._submit('cue.design', run)
+
     def music_render(self):
         def run(snap, root, progress):
             progress(0, 'music')
@@ -430,7 +492,7 @@ class Engine:
         'session.patch': session_patch, 'session.undo': session_undo, 'session.redo': session_redo,
         'cue.set': cue_set, 'cue.regenerate': cue_regenerate, 'cue.render': cue_render,
         'takes.files': takes_files, 'takes.prepare': takes_prepare,
-        'state.get': state_get, 'analyze.video': analyze_video, 'cues.suggest': cues_suggest,
+        'state.get': state_get, 'analyze.video': analyze_video, 'cues.suggest': cues_suggest, 'cue.design': cue_design,
         'music.render': music_render, 'render.mix': render_mix,
         'job.status': job_status, 'job.cancel': job_cancel,
     }

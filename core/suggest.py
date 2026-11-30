@@ -12,6 +12,8 @@ import shutil
 import subprocess
 import zlib
 
+from core import synth
+
 MAX_CUES = 150
 SLUG = re.compile(r'^[a-z0-9][a-z0-9-]{0,39}$')
 
@@ -61,11 +63,33 @@ Rules:
 - Use lanes to group sounds by kind. Reuse the existing lanes; add a new lane only for a new kind of sound (ids are short lowercase slugs).
 - level is the sound's loudness in dB, from -36 (barely there) to -6 (a big hit); most interface sounds sit around -20.
 - reverb is 0 (dry) to 0.6 (big room); 0.1 to 0.3 for most sounds.
-- Use only recipes and parameters from the list. Leave out a parameter to use its default.
+- Use recipes and parameters from the list; leave out a parameter to use its default.
+- When no recipe fits a moment, design the sound yourself: give "synth" (a patch, described below) instead of "recipe". Prefer recipes; design only what they cannot do.
 - At most {MAX_CUES} sounds.
 
+{synth.SPEC}
+
 Answer with only a JSON object, no prose:
-{{"lanes": [{{"id": "ui", "name": "Interface"}}], "cues": [{{"t": 1.25, "lane": "ui", "label": "Button pressed", "recipe": "trailer.click", "params": {{}}, "level": -20, "reverb": 0.15}}]}}
+{{"lanes": [{{"id": "ui", "name": "Interface"}}], "cues": [{{"t": 1.25, "lane": "ui", "label": "Button pressed", "recipe": "trailer.click", "params": {{}}, "level": -20, "reverb": 0.15}},
+  {{"t": 3.0, "lane": "ui", "label": "Notification", "synth": {{"dur": 0.8, "layers": [{{"source": "sine", "freq": 1320, "decay": 0.25}}]}}, "level": -22}}]}}
+"""
+
+
+def design_prompt(cue, request, brief, frame, current, measured):
+    return f"""You are the sound designer for a short video. Design one sound as a synth patch.
+
+The sound: "{cue['label']}", at {cue['t'] + cue.get('shift', 0):.2f} s on the {cue['lane']} lane.
+What the user wants: {request.strip()}
+The video, in the user's words: {brief.strip() or '(no brief given)'}
+{f'A frame from that moment is saved at {frame}. Read it to see what happens.' if frame else ''}
+What the sound is now: {current}
+{f'Its current take measures: {json.dumps(measured)} (seconds = audible length, peak_at_ms = attack, brightness_hz = spectral centroid, rms_db = average level below the peak).' if measured else ''}
+
+You can't hear the result, so design from what the measurements mean: a shorter sound has a smaller dur and decay, a brighter one more high partials or a higher filter, a softer attack a longer attack.
+
+{synth.SPEC}
+
+Answer with only a JSON object, no prose: {{"label": "a short name for the sound", "patch": {{...}}}}
 """
 
 
@@ -93,6 +117,10 @@ def _param_ok(default, v):
     return False
 
 
+def new_takes(cid, salt=''):
+    return [dict(id='abcd'[v], variant=v, seed=zlib.crc32(f'{cid}/{salt}{v}'.encode()) & 0x7fffffff) for v in range(4)]
+
+
 def check_cues(reply, session, catalog):
     """Validate a model reply. Returns (lanes to add, cues to add, problems) with cues complete."""
     problems = []
@@ -114,7 +142,13 @@ def check_cues(reply, session, catalog):
         if not isinstance(c, dict):
             problems.append(f'{where}: not an object'); continue
         recipe, params = c.get('recipe'), c.get('params') or {}
-        if recipe not in catalog:
+        patch = None
+        if recipe is None and 'synth' in c:
+            patch, why = synth.check_patch(c['synth'])
+            if patch is None:
+                problems.append(f'{where}: the designed sound was refused ({"; ".join(why)[:160]})'); continue
+            recipe, params = 'synth', {}
+        elif recipe not in catalog:
             problems.append(f'{where}: unknown recipe {str(recipe)[:40]!r}'); continue
         if not _num(c.get('t'), 0, session['duration']):
             problems.append(f'{where}: time outside the video'); continue
@@ -124,7 +158,7 @@ def check_cues(reply, session, catalog):
                 new_lanes[lane] = dict(id=lane, name=lane, gainDb=0.0)
             else:
                 problems.append(f'{where}: bad lane'); continue
-        allowed = catalog[recipe]['params']
+        allowed = catalog[recipe]['params'] if patch is None else {}
         if not isinstance(params, dict) or any(k not in allowed or not _param_ok(allowed[k], v) for k, v in params.items()):
             problems.append(f'{where}: parameters that {recipe} does not take'); continue
         label = c.get('label') if isinstance(c.get('label'), str) and c['label'].strip() else recipe.split('.')[-1]
@@ -141,8 +175,9 @@ def check_cues(reply, session, catalog):
         used.add(lane)
         cues.append(dict(
             id=cid, label=label, lane=lane, t=round(float(c['t']), 3), baseDb=round(level, 1), wet=round(wet, 2),
-            reverb='room', generator=dict(type='recipe', recipe=recipe, params=params),
-            takes=[dict(id='abcd'[v], variant=v, seed=zlib.crc32(f'{cid}/{v}'.encode()) & 0x7fffffff) for v in range(4)],
+            reverb='room',
+            generator=dict(type='synth', patch=patch) if patch else dict(type='recipe', recipe=recipe, params=params),
+            takes=new_takes(cid),
             take='a', gainDb=0.0, fadeIn=0.0, fadeOut=0.0, len=1.0, shift=0.0, mute=False,
             licence='generated', suggested=True,
         ))

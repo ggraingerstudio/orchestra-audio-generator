@@ -8,7 +8,7 @@ A full plugin for [Orchestra](https://github.com/ggraingerstudio/orchestra): dro
 
 ## Status
 
-**M0 to M4 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. The engine API (M2) is up over stdio and HTTP, and the editor (M3) is rebuilt in Nocturne against it. M4 suggests sounds from the video. Next: Claude writing new recipes, so a sound the pack doesn't have can be made.
+**M0 to M4 done, plus designed sounds:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. The engine API (M2) is up over stdio and HTTP, and the editor (M3) is rebuilt in Nocturne against it. M4 suggests sounds from the video, and Claude designs new sounds as synth patches when no recipe fits. Next: M5, optional outside generators and sound libraries.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ python -m venv .venv
 .venv\Scripts\python -m core render examples/trailer/state/session.json
 ```
 
-That writes `out/mix/mix.wav` (before the limiter), `out/mix/final.wav` (limited, 24-bit), `out/stems/` and, when the session's video is in `inputs/`, `out/video/<name>-sound.mp4`. The first render takes about 25 s; after that the cache makes it about 3 s. Takes are cached in `takes/`; delete it any time, since every take re-renders from its recipe, parameters and seed. `python tools/trailer_to_session.py` rebuilds the session from the editor's saved settings, and `python tests/test_render.py` and `python tests/test_engine.py` run the tests.
+That writes `out/mix/mix.wav` (before the limiter), `out/mix/final.wav` (limited, 24-bit), `out/stems/` and, when the session's video is in `inputs/`, `out/video/<name>-sound.mp4`. The first render takes about 25 s; after that the cache makes it about 3 s. Takes are cached in `takes/`; delete it any time, since every take re-renders from its recipe, parameters and seed. `python tools/trailer_to_session.py` rebuilds the session from the editor's saved settings, and `python tests/test_<name>.py` runs each test file (render, engine, suggest, synth).
 
 The trailer's video (`examples/trailer/inputs/cut.mp4`) isn't in git; copy it there to get the video output.
 
@@ -31,7 +31,9 @@ The trailer's video (`examples/trailer/inputs/cut.mp4`) isn't in git; copy it th
 .venv\Scripts\python -m core serve my-project
 ```
 
-In the editor, **Find moments** marks the cuts and motion peaks on the ruler. **Suggest sounds** asks what the video is and how it should sound, then Claude looks at a frame from each moment and proposes sounds from the recipe pack (about a minute). Pick the ones you want and add them; one undo takes them all back. Suggestions need the `claude` CLI (Claude Code) signed in; they run on that account.
+In the editor, **Find moments** marks the cuts and motion peaks on the ruler. **Suggest sounds** asks what the video is and how it should sound, then Claude looks at a frame from each moment and proposes sounds from the recipe pack (about a minute). Pick the ones you want and add them; one undo takes them all back. When no recipe fits a moment, Claude designs the sound itself.
+
+To change one sound, select it, describe what you want ("softer and glassier", "two bell notes rising a fifth") and press **Redesign**. Claude designs it as a synth patch: layers of oscillators or noise with pitch glides, envelopes, filters and pan, written as data (`core/synth.py` describes the format). The engine renders it; nothing the model writes runs as code. Undo brings the old sound back. Suggestions need the `claude` CLI (Claude Code) signed in; they run on that account.
 
 ## The editor
 
@@ -64,6 +66,7 @@ JSON-RPC 2.0. Over HTTP: `GET /` (the editor), `POST /rpc`, `GET /events` (serve
 | `state.get` | The last moment analysis and the brief |
 | `analyze.video` | Cuts and motion peaks, saved to `state/analysis.json` |
 | `cues.suggest {brief?}` | Moments, a frame each, then Claude proposes sounds; returns lanes and cues to approve (nothing is added) |
+| `cue.design {id, request}` | Claude redesigns one sound as a synth patch; applied as one patch (undo restores the old one) |
 | `takes.files` / `takes.prepare` | Which takes are rendered (paths), and a job that renders every selected take and the music |
 | `render.mix` | Mix, limited final, stems, video; writes `out/outputs.json` |
 | `job.status {id}` / `job.cancel {id}` | Renders run as background jobs |
@@ -74,7 +77,7 @@ Events: `session_changed`, `progress`, `take_rendered`, `music_rendered`, `analy
 
 ## Layout
 
-- `core/`: the engine. `dsp.py` (oscillators, filters, noise, reverb), `render.py` (takes, cache, mixdown, outputs), `engine.py` (session, patches, undo, jobs), `server.py` (stdio and HTTP), `analyze.py` (cuts and motion peaks) and `suggest.py` (the Claude prompt and the check on what comes back).
+- `core/`: the engine. `dsp.py` (oscillators, filters, noise, reverb), `render.py` (takes, cache, mixdown, outputs), `engine.py` (session, patches, undo, jobs), `server.py` (stdio and HTTP), `analyze.py` (cuts and motion peaks), `suggest.py` (the Claude prompts and the check on what comes back) and `synth.py` (designed sounds: the patch format, its check, its renderer).
 - `recipes/`: sound recipes, `f(variant, **params)`, registered by name such as `trailer.whoosh`. `recipes/trailer/` holds the trailer's 26 recipes and its music bed.
 - `ui/`: the editor (`index.html`, `style.css`, `app.js`) and the standalone bridge (`shim.js`).
 - `examples/trailer/`: the trailer as a project: `state/session.json`, with `takes/` and `out/` generated.

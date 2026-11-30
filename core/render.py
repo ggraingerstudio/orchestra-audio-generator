@@ -14,7 +14,7 @@ import numpy as np
 import soundfile as sf
 
 import recipes
-from core import dsp
+from core import dsp, synth
 from core.dsp import SR, IR, IR_LONG, reverb, stereo, tail, place
 
 REVERBS = {'room': IR, 'long': IR_LONG}
@@ -49,7 +49,10 @@ def render_take(cue, take):
     """Dry recipe plus its reverb send, silent tail trimmed. Not normalized: level comes from cue gain."""
     g = cue['generator']
     dsp.reseed(take['seed'])
-    x = stereo(np.asarray(recipes.get(g['recipe'])(take['variant'], **g.get('params', {})), float))
+    if g.get('type') == 'synth':
+        x = synth.render(g['patch'], take['variant'], take['seed'])
+    else:
+        x = stereo(np.asarray(recipes.get(g['recipe'])(take['variant'], **g.get('params', {})), float))
     rv = cue.get('reverb', 'room')
     wet = reverb(x, REVERBS[rv])[: len(x) + int(TAILS[rv] * SR)] * cue.get('wet', 0.25) * 0.9
     y = np.zeros((len(wet), 2))
