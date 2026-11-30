@@ -24,6 +24,8 @@ let pps = 10
 let canUndo = false, canRedo = false
 const jobs = new Map() // job id -> what it is, for the progress bar
 let previewWhenReady = null
+let analysis = null // detected cuts and motion peaks (state/analysis.json)
+let proposal = null // the last suggestion: { lanes, cues, problems }
 
 // ---------------- audio graph ----------------
 const ctx = new (window.AudioContext || window.webkitAudioContext)()
@@ -186,6 +188,7 @@ let refreshTimer
 O.engine.on('session_changed', () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 40) })
 O.engine.on('take_rendered', ({ cue, take, file }) => { (F.cues[cue] ||= {})[take] = file; load(file) })
 O.engine.on('music_rendered', ({ file }) => { F.music = file; load(file) })
+O.engine.on('analysis', (a) => { analysis = a; drawTimeline() })
 O.engine.on('progress', ({ job, progress, message }) => {
   if (!jobs.has(job)) return
   $('#progress').hidden = false
@@ -198,9 +201,12 @@ O.engine.on('job_done', ({ job, result, error, cancelled }) => {
   jobs.delete(job)
   if (!jobs.size) { $('#progress').hidden = true; $('#progress i').style.width = '0'; O.setStatus('') }
   if (what === 'Rendering sounds') preparing = false
-  if (error) return toast(`${what} failed: ${error}`)
+  if (what === 'Suggesting sounds') $('#sg-run').disabled = false
+  if (error) return toast(`${what} failed: ${error.replace(/^\w+Error: /, '')}`)
   if (cancelled) return toast(`${what} stopped.`)
   if (what === 'Rendering the mix') { showOutputs(result.files); toast('Rendered. The files are below.') }
+  if (what === 'Finding moments') toast(`Found ${result.cuts.length} cuts and ${result.peaks.length} motion peaks. They are marked on the ruler.`)
+  if (what === 'Suggesting sounds') showProposal(result)
   status()
 })
 function track(job, what) { jobs.set(job, what); $('#progress').hidden = false }
@@ -301,6 +307,10 @@ function drawTimeline() {
     const next = (marks[i + 1] || { t: S.duration }).t, w = (next - m.t) * pps
     if (w > 34) html += `<span class="scene" style="left:${m.t * pps}px;max-width:${w - 4}px">${esc(m.label)}</span>`
   })
+  if (analysis) {
+    for (const t of analysis.cuts) html += `<i class="cut" style="left:${t * pps}px" title="Cut at ${t.toFixed(2)} s"></i>`
+    for (const p of analysis.peaks) html += `<i class="peak" style="left:${p.t * pps}px;opacity:${(0.35 + 0.65 * p.strength).toFixed(2)}"></i>`
+  }
   html += `</div><div class="lane" style="height:56px;width:${W}px">${S.music ? `<div class="musicblock" style="width:${S.duration * pps}px"><canvas id="mwave"></canvas></div>` : ''}</div>`
   for (const l of S.lanes) {
     const dim = (laneSolo.size && !laneSolo.has(l.id)) || l.mute
@@ -455,6 +465,47 @@ function showOutputs(files) {
   box.innerHTML = `<span class="label">Last render</span><ul>${files.map((f) => `<li><a href="${O.fileUrl(f)}" download>${esc(f.replace(/^out\//, ''))}</a></li>`).join('')}</ul>`
 }
 
+// ---------------- moments and suggestions ----------------
+$('#find').addEventListener('click', async () => {
+  try { track((await call('analyze.video')).job, 'Finding moments') } catch (e) { toast(e.message) }
+})
+$('#open-suggest').addEventListener('click', () => { $('#suggest').hidden = false; $('#sg-brief').focus() })
+$('#sg-close').addEventListener('click', () => { $('#suggest').hidden = true })
+$('#sg-run').addEventListener('click', async () => {
+  $('#sg-run').disabled = true
+  $('#sg-results').innerHTML = '<p class="sg-note">Claude is watching. This usually takes a minute or two; the bar at the top shows where it is.</p>'
+  try { track((await call('cues.suggest', { brief: $('#sg-brief').value })).job, 'Suggesting sounds') } catch (e) { $('#sg-run').disabled = false; $('#sg-results').innerHTML = ''; toast(e.message) }
+})
+
+function showProposal(r) {
+  proposal = r
+  const laneName = (id) => (laneOf(id) || r.lanes.find((l) => l.id === id) || { name: id }).name
+  const rows = r.cues.map((c, i) => `<tr><td><input type="checkbox" data-i="${i}" checked aria-label="Add ${esc(c.label)}"></td>
+    <td class="mono">${fmt(c.t)}</td><td>${esc(laneName(c.lane))}</td><td>${esc(c.label)}</td><td class="mono">${esc(c.generator.recipe.split('.').pop())}</td></tr>`).join('')
+  const problems = r.problems.length ? `<span class="label">Left out</span><ul class="sg-problems">${r.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''
+  $('#sg-results').innerHTML = r.cues.length
+    ? `<div class="sg-wrap"><table class="sg-list"><thead><tr><th></th><th>Time</th><th>Lane</th><th>Sound</th><th>Recipe</th></tr></thead><tbody>${rows}</tbody></table></div>
+       <div class="btns"><button class="pill primary" id="sg-add"></button><button class="pill" id="sg-all">Select all</button><button class="pill" id="sg-none">Select none</button></div>${problems}`
+    : `<p class="sg-note">No sounds proposed for these moments. Try a fuller brief.</p>${problems}`
+  if (!r.cues.length) return
+  const boxes = () => [...document.querySelectorAll('#sg-results input[type=checkbox]')]
+  const count = () => { const n = boxes().filter((b) => b.checked).length; $('#sg-add').textContent = `Add ${n} sound${n === 1 ? '' : 's'}`; $('#sg-add').disabled = !n }
+  boxes().forEach((b) => b.addEventListener('change', count))
+  $('#sg-all').onclick = () => { boxes().forEach((b) => { b.checked = true }); count() }
+  $('#sg-none').onclick = () => { boxes().forEach((b) => { b.checked = false }); count() }
+  $('#sg-add').onclick = () => addProposal(boxes().filter((b) => b.checked).map((b) => proposal.cues[+b.dataset.i]))
+  count()
+}
+
+async function addProposal(cues) {
+  const lanes = proposal.lanes.filter((l) => !laneOf(l.id) && cues.some((c) => c.lane === l.id))
+  // one patch, so one undo takes every added sound back out
+  await patch([...lanes.map((l) => ({ op: 'add', path: '/lanes/-', value: l })), ...cues.map((c) => ({ op: 'add', path: '/cues/-', value: c }))])
+  $('#sg-results').innerHTML = ''
+  $('#suggest').hidden = true
+  toast(`Added ${cues.length} sounds. They render now; Undo takes them all back.`)
+}
+
 // ---------------- the rest ----------------
 $('#undo').addEventListener('click', () => edit('session.undo'))
 $('#redo').addEventListener('click', () => edit('session.redo'))
@@ -482,6 +533,9 @@ async function start() {
     return
   }
   if (F.video) { hasVideo = true; vid.src = O.fileUrl(F.video); vid.hidden = false } else { $('#novideo').hidden = false }
+  $('#find').disabled = $('#open-suggest').disabled = !hasVideo
+  // what an earlier session found and asked for, if anything
+  try { const st = await call('state.get'); analysis = st.analysis; if (st.brief) $('#sg-brief').value = st.brief } catch (e) { console.warn(e) }
   fitZoom(); drawTimeline()
   $('#play').disabled = false; $('#render').disabled = false
   requestAnimationFrame(tick)

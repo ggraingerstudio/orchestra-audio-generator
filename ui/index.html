@@ -41,8 +41,18 @@
     <aside class="panel insp" id="insp" aria-live="polite"></aside>
   </section>
 
+  <section class="panel suggest" id="suggest" hidden>
+    <div class="sg-head"><h2>Suggest sounds</h2><button class="pill" id="sg-close">Close</button></div>
+    <label class="sg-brief"><span class="label">What is this video, and how should it sound?</span>
+      <textarea id="sg-brief" rows="3" maxlength="4000" placeholder="A 70 second trailer for a design app. Calm and glassy: soft clicks on the interface, airy whooshes on camera moves, one big hit on the title."></textarea></label>
+    <div class="btns"><button class="pill primary" id="sg-run">Suggest</button><span class="sg-note">Claude looks at a frame from each moment in the video and proposes sounds. Nothing is added until you choose.</span></div>
+    <div id="sg-results"></div>
+  </section>
+
   <section class="panel tlwrap">
     <div class="tlbar">
+      <button class="pill" id="find" disabled title="Mark the cuts and motion peaks on the ruler">Find moments</button>
+      <button class="pill" id="open-suggest" disabled>Suggest sounds</button>
       <label class="knob"><span class="label">Zoom</span><input type="range" id="zoom" min="1" max="10" step="0.25" value="1"></label>
       <label class="check"><input type="checkbox" id="follow" checked> Follow playhead</label>
       <span class="hint">Click a sound to edit it, drag it to retime, double-click to hear it alone. Click the ruler to jump. Space plays, R makes a new take.</span>

@@ -7,12 +7,14 @@ import copy
 import json
 import queue
 import random
+import shutil
 import threading
 import traceback
 import zlib
 from pathlib import Path
 
-from core import render
+import recipes
+from core import analyze, render, suggest
 
 VERSION = '0.2.0'
 
@@ -101,8 +103,9 @@ CUE_FIELDS = {'take', 'gainDb', 'fadeIn', 'fadeOut', 'len', 'shift', 'mute', 't'
 
 
 class Engine:
-    def __init__(self, emit=lambda event, data: None):
+    def __init__(self, emit=lambda event, data: None, claude=suggest.run_claude):
         self.emit = emit
+        self.claude = claude  # (prompt, cwd) -> reply text; tests pass a stand-in
         self.session = None
         self.root = None
         self.undo_stack, self.redo_stack = [], []
@@ -139,14 +142,23 @@ class Engine:
             self.undo_stack, self.redo_stack = [], []
         return self.session_get()
 
-    def session_create(self, path, duration, length=None, lanes=None):
+    def session_create(self, path, duration=None, video=None, length=None, lanes=None):
+        """A new project folder. With video (a path inside the folder, such as inputs/cut.mp4) the
+        duration comes from the video."""
         root = Path(path)
         if (root / 'state' / 'session.json').exists():
             raise RpcError(-32602, f'a session already exists in {root}')
-        s = dict(format='orchestra-audio/1', sampleRate=48000, duration=float(duration),
+        if video:
+            ff = render.ffmpeg()
+            if not ff or not (root / video).is_file():
+                raise RpcError(-32602, f'cannot read the video {video!r} in {root} (is ffmpeg installed?)')
+            duration = analyze.probe(ff, root / video)[0]
+        if not duration:
+            raise RpcError(-32602, 'give a duration or a video')
+        s = dict(format='orchestra-audio/1', sampleRate=48000, duration=round(float(duration), 3),
                  length=float(length or duration), tempo=dict(bpm=120, key='C', beatOffset=0.0),
-                 video=dict(path=None, offset=0.0), lanes=lanes or [], cues=[],
-                 music=None, fx=dict(gainDb=0.0), master=dict(baseDb=0.0, gainDb=0.0, endFade=0.3, limiter=dict(ceiling=0.84)))
+                 video=dict(path=video, offset=0.0), markers=[], lanes=lanes or [], cues=[],
+                 music=None, fx=dict(gainDb=0.0), master=dict(baseDb=None, gainDb=0.0, endFade=0.3, limiter=dict(ceiling=0.84)))
         render.save(s, root)
         return self.session_open(root)
 
@@ -302,6 +314,71 @@ class Engine:
             return dict(ok=True)
         return self._submit('takes.prepare', run)
 
+    # ---- suggestions ----
+    def _video(self, snap, root):
+        v = (snap.get('video') or {}).get('path')
+        if not v or not (Path(root) / v).is_file():
+            raise RpcError(-32003, 'This session has no video. Add one to inputs/ and set video.path first.')
+        ff = render.ffmpeg()
+        if not ff:
+            raise RpcError(-32004, 'ffmpeg is not installed. Install it (winget install Gyan.FFmpeg) to analyse video.')
+        return ff, Path(root) / v
+
+    def state_get(self):
+        """What earlier work left in state/: the last analysis and the brief (null when there is none)."""
+        st = Path(self.root) / 'state'
+        a, b = st / 'analysis.json', st / 'brief.md'
+        return dict(analysis=json.loads(a.read_text(encoding='utf-8')) if a.exists() else None,
+                    brief=b.read_text(encoding='utf-8') if b.exists() else None)
+
+    def analyze_video(self):
+        with self.lock:
+            self._video(self.session, self.root)  # refuse now rather than in the job
+
+        def run(snap, root, progress):
+            ff, video = self._video(snap, root)
+            progress(0.1, 'reading the video')
+            a = analyze.analyze(ff, video)
+            (Path(root) / 'state' / 'analysis.json').write_text(json.dumps(a, indent=1), encoding='utf-8')
+            self.emit('analysis', a)
+            return a
+        return self._submit('analyze.video', run)
+
+    def cues_suggest(self, brief=None):
+        with self.lock:
+            self._video(self.session, self.root)
+            if brief is not None:
+                (Path(self.root) / 'state' / 'brief.md').write_text(str(brief)[:4000], encoding='utf-8')
+
+        def run(snap, root, progress):
+            ff, video = self._video(snap, root)
+            progress(0.05, 'finding the moments')
+            a = analyze.analyze(ff, video)
+            (Path(root) / 'state' / 'analysis.json').write_text(json.dumps(a, indent=1), encoding='utf-8')
+            self.emit('analysis', a)
+            moments = [dict(t=t, kind='cut') for t in a['cuts']] + [dict(t=p['t'], kind='peak', strength=p['strength']) for p in a['peaks']]
+            moments.sort(key=lambda m: m['t'])
+            keep = sorted(moments, key=lambda m: -m.get('strength', 1))[:60]  # a frame each; cap the reading
+            progress(0.15, 'saving frames')
+            fdir = Path(root) / 'state' / 'frames'
+            if fdir.exists():
+                shutil.rmtree(fdir)
+            paths = analyze.frames_at(ff, video, sorted(m['t'] for m in keep), fdir)
+            frames = [(float(p.stem), str(p.relative_to(root)).replace('\\', '/')) for p in paths]
+            bf = Path(root) / 'state' / 'brief.md'
+            text = bf.read_text(encoding='utf-8') if bf.exists() else ''
+            cat = recipes.catalog()
+            progress(0.25, 'Claude is watching the frames')
+            reply = self.claude(suggest.build_prompt(snap, moments, frames, text, cat), root)
+            progress(0.95, 'checking the suggestions')
+            try:
+                parsed = suggest.parse_json(reply)
+            except ValueError as e:
+                raise RuntimeError(f'Could not read the suggestions: {e}')
+            lanes, cues, problems = suggest.check_cues(parsed, snap, cat)
+            return dict(lanes=lanes, cues=cues, problems=problems, moments=len(moments))
+        return self._submit('cues.suggest', run)
+
     def music_render(self):
         def run(snap, root, progress):
             progress(0, 'music')
@@ -353,6 +430,7 @@ class Engine:
         'session.patch': session_patch, 'session.undo': session_undo, 'session.redo': session_redo,
         'cue.set': cue_set, 'cue.regenerate': cue_regenerate, 'cue.render': cue_render,
         'takes.files': takes_files, 'takes.prepare': takes_prepare,
+        'state.get': state_get, 'analyze.video': analyze_video, 'cues.suggest': cues_suggest,
         'music.render': music_render, 'render.mix': render_mix,
         'job.status': job_status, 'job.cancel': job_cancel,
     }

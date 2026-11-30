@@ -155,6 +155,26 @@ main { padding: 24px; display: grid; gap: 16px; max-width: 1600px; margin: 0 aut
 .musicblock canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--amber); pointer-events: none; z-index: 5; }
 
+/* detected moments on the ruler: cuts as a full line, motion peaks as dots sized by strength */
+.ruler .cut { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--accent); pointer-events: none; }
+.ruler .peak { position: absolute; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--lilac); pointer-events: none; }
+
+/* ---- suggestions ---- */
+.suggest { padding: 18px; display: grid; gap: 14px; }
+.sg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sg-head h2 { margin: 0; font: italic 400 23px/1.15 var(--display); letter-spacing: -0.01em; }
+.sg-brief { display: grid; gap: 6px; }
+.sg-brief textarea { width: 100%; resize: vertical; min-height: 72px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--stroke); background: var(--fill); color: var(--ink); font: 14px/1.5 var(--sans); }
+.sg-brief textarea::placeholder { color: var(--dim); }
+.sg-note { flex: 1 1 260px; align-self: center; color: var(--dim); font-size: 13px; }
+.sg-list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.sg-list th { text-align: left; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); padding: 6px 8px; border-bottom: 1px solid var(--stroke); }
+.sg-list td { padding: 6px 8px; border-bottom: 1px solid var(--stroke); vertical-align: middle; }
+.sg-list td.mono { white-space: nowrap; }
+.sg-list input { accent-color: var(--accent); width: 16px; height: 16px; }
+.sg-wrap { overflow-x: auto; border: 1px solid var(--stroke); border-radius: 6px; }
+.sg-problems { margin: 0; padding-left: 18px; color: var(--dim); font-size: 13px; }
+
 /* ---- outputs after a render ---- */
 .outputs { padding: 16px 18px; display: grid; gap: 10px; }
 .outputs ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }

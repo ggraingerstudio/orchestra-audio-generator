@@ -8,7 +8,7 @@ A full plugin for [Orchestra](https://github.com/ggraingerstudio/orchestra): dro
 
 ## Status
 
-**M0 to M3 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. The engine API (M2) is up over stdio and HTTP, and the editor (M3) is rebuilt in Nocturne against it. Next: M4, cue suggestions from the video.
+**M0 to M4 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. The engine API (M2) is up over stdio and HTTP, and the editor (M3) is rebuilt in Nocturne against it. M4 suggests sounds from the video. Next: Claude writing new recipes, so a sound the pack doesn't have can be made.
 
 ## Quick start
 
@@ -23,6 +23,15 @@ python -m venv .venv
 That writes `out/mix/mix.wav` (before the limiter), `out/mix/final.wav` (limited, 24-bit), `out/stems/` and, when the session's video is in `inputs/`, `out/video/<name>-sound.mp4`. The first render takes about 25 s; after that the cache makes it about 3 s. Takes are cached in `takes/`; delete it any time, since every take re-renders from its recipe, parameters and seed. `python tools/trailer_to_session.py` rebuilds the session from the editor's saved settings, and `python tests/test_render.py` and `python tests/test_engine.py` run the tests.
 
 The trailer's video (`examples/trailer/inputs/cut.mp4`) isn't in git; copy it there to get the video output.
+
+## Start from your own video
+
+```
+.venv\Scripts\python -m core new my-project path\to\video.mp4
+.venv\Scripts\python -m core serve my-project
+```
+
+In the editor, **Find moments** marks the cuts and motion peaks on the ruler. **Suggest sounds** asks what the video is and how it should sound, then Claude looks at a frame from each moment and proposes sounds from the recipe pack (about a minute). Pick the ones you want and add them; one undo takes them all back. Suggestions need the `claude` CLI (Claude Code) signed in; they run on that account.
 
 ## The editor
 
@@ -52,17 +61,20 @@ JSON-RPC 2.0. Over HTTP: `GET /` (the editor), `POST /rpc`, `GET /events` (serve
 | `cue.set {id, patch}` | Change one cue's gain, fades, length, shift, timing, take or mute (a patch under the hood) |
 | `cue.regenerate {id}` | Add a take with a fresh seed, select it, render it |
 | `cue.render {id, takes?}` / `music.render` | Render takes or the music bed into the cache |
+| `state.get` | The last moment analysis and the brief |
+| `analyze.video` | Cuts and motion peaks, saved to `state/analysis.json` |
+| `cues.suggest {brief?}` | Moments, a frame each, then Claude proposes sounds; returns lanes and cues to approve (nothing is added) |
 | `takes.files` / `takes.prepare` | Which takes are rendered (paths), and a job that renders every selected take and the music |
 | `render.mix` | Mix, limited final, stems, video; writes `out/outputs.json` |
 | `job.status {id}` / `job.cancel {id}` | Renders run as background jobs |
 
-Events: `session_changed`, `progress`, `take_rendered`, `music_rendered`, `artifact_written`, `job_done`, `log`.
+Events: `session_changed`, `progress`, `take_rendered`, `music_rendered`, `analysis`, `artifact_written`, `job_done`, `log`.
 
 `orchestra.plugin.json` is the plugin manifest (Orchestra plugin contract 1.0). It lists only what is built so far.
 
 ## Layout
 
-- `core/`: the engine. `dsp.py` (oscillators, filters, noise, reverb), `render.py` (takes, cache, mixdown, outputs), `engine.py` (session, patches, undo, jobs) and `server.py` (stdio and HTTP).
+- `core/`: the engine. `dsp.py` (oscillators, filters, noise, reverb), `render.py` (takes, cache, mixdown, outputs), `engine.py` (session, patches, undo, jobs), `server.py` (stdio and HTTP), `analyze.py` (cuts and motion peaks) and `suggest.py` (the Claude prompt and the check on what comes back).
 - `recipes/`: sound recipes, `f(variant, **params)`, registered by name such as `trailer.whoosh`. `recipes/trailer/` holds the trailer's 26 recipes and its music bed.
 - `ui/`: the editor (`index.html`, `style.css`, `app.js`) and the standalone bridge (`shim.js`).
 - `examples/trailer/`: the trailer as a project: `state/session.json`, with `takes/` and `out/` generated.

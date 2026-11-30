@@ -278,61 +278,70 @@ def g_hum(win, v):
 PL = lambda i: S.scale_note(i, 5)  # degree of D major, from octave 5
 
 
-def _simple(name, f):
-    recipe(name)(lambda variant=0: f(variant))
+def _simple(name, f, about):
+    recipe(name, about)(lambda variant=0: f(variant))
 
 
-for _name, _f in [('click', g_click), ('hover', g_hover), ('settle', g_settle), ('harp', g_harp),
-                  ('pencil', g_pencil), ('lock', g_lock), ('chime', g_chime), ('arrive', g_arrive),
-                  ('send', g_send), ('shock', g_shock)]:
-    _simple('trailer.' + _name, _f)
+for _name, _f, _about in [
+    ('click', g_click, 'Soft interface click: a filtered tick over a low thump (60 ms). Buttons, selections, confirming.'),
+    ('hover', g_hover, 'Tiny high glassy tick (50 ms). Hover, a menu opening, a cursor arriving.'),
+    ('settle', g_settle, 'Low soft thud (250 ms). A card, panel or object landing in place.'),
+    ('harp', g_harp, 'Rising harp run in D major (about 1.5 s). Lines drawing, things connecting, a reveal.'),
+    ('pencil', g_pencil, 'Pencil scratching (0.75 s). Text or a drawing writing itself in.'),
+    ('lock', g_lock, 'Warm low chord with a click (1 s). Locking in, committing, a firm confirm.'),
+    ('chime', g_chime, 'Bright glass chime arpeggio (2.4 s). Success, done, an end title.'),
+    ('arrive', g_arrive, 'Glass chord that swells from silence, peaks 1.5 s in, then fades (4 s). Place it 1.5 s before something appears.'),
+    ('send', g_send, 'Upward blip with a glass shimmer (1.4 s). Sending, submitting, launching.'),
+    ('shock', g_shock, 'Deep sub boom with a glass bloom and air (3 s). The big hit: a title slam, a key moment.'),
+]:
+    _simple('trailer.' + _name, _f, _about)
 
 
-@recipe('trailer.typing')
+@recipe('trailer.typing', 'Keyboard typing, one tap per character of text. start and end are seconds that set the typing speed (only their difference matters).')
 def typing(variant=0, text='', start=0.0, end=1.0, count=None, quiet=False):
     return g_typing(text, np.linspace(start, end, count or len(text)), variant, quiet)
 
 
-@recipe('trailer.pop')
+@recipe('trailer.pop', 'Rising pop (350 ms). A pill, badge or bubble appearing; pitch 0.8 to 1.4, rising pitches for a sequence.')
 def pop(variant=0, pitch=1.0):
     return g_pop(pitch, variant)
 
 
-@recipe('trailer.pluck')
+@recipe('trailer.pluck', 'Soft pluck of a D major scale degree (0 = D5, 7 = D6). Items landing one after another; climb the degrees.')
 def pluck(variant=0, degree=0):
     return g_pluck(PL(degree), variant)
 
 
-@recipe('trailer.marimba')
+@recipe('trailer.marimba', 'Mallet note of a D major scale degree (0 = D5). Things switching on or lighting up in turn.')
 def marimba(variant=0, degree=0):
     return g_marimba(PL(degree), variant)
 
 
-@recipe('trailer.droplet')
+@recipe('trailer.droplet', 'Water drop that glides up (400 ms). Small particles leaving or landing; note_name like A5, pan_pos -1 left to 1 right.')
 def droplet(variant=0, note_name='A5', pan_pos=0.0):
     return pan(g_droplet(note(note_name), variant), pan_pos)
 
 
-@recipe('trailer.whoosh')
+@recipe('trailer.whoosh', 'Air whoosh for motion: dur in seconds (0.4 to 1.2), a band from lo to hi Hz, panned from p0 to p1 (-1 to 1, follow the movement), any seed.')
 def whoosh(variant=0, dur=0.8, lo=400, hi=1800, p0=-0.3, p1=0.3, seed=0):
     return g_whoosh(dur, lo, hi, p0, p1, seed, variant)
 
 
-@recipe('trailer.whoosh_deep')
+@recipe('trailer.whoosh_deep', 'Deep heavy swoop with a rumble: dur 1 to 2 s, any seed. A big camera move or a cut to a new scene.')
 def whoosh_deep(variant=0, dur=1.5, seed=0):
     return g_deep(dur, seed, variant)
 
 
-@recipe('trailer.book_open')
+@recipe('trailer.book_open', 'A book opening: creak, page flutter and a forward rush (2.2 s).')
 def book_open(variant=0):
     return _book_var(variant) if variant else S.book_open()
 
 
-@recipe('trailer.swell')
+@recipe('trailer.swell', 'Soft chord swell (dur 0.6 to 1.5 s). reverse true rises into the moment it ends on; false fades out from where it starts.')
 def swell(variant=0, dur=1.0, reverse=False):
     return g_swell(dur, reverse, variant)
 
 
-@recipe('trailer.hum')
+@recipe('trailer.hum', 'The trailer orb hum, a window of a render tied to the trailer timeline.', suggest=False)
 def hum(variant=0, start=0.0, end=1.0, fade_in=None, fade_out=None):
     return g_hum((None, None, start, end, fade_in, fade_out), variant)
