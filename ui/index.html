@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio generator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a0c'/%3E%3Cpath d='M7 16h3l2-6 4 12 3-9 2 3h4' fill='none' stroke='%23ede8df' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400;500&family=Martian+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1 class="title">Audio generator</h1>
+  <span class="label" id="project"></span>
+  <span class="status" id="status" role="status">Opening the session…</span>
+  <div class="acts">
+    <button id="undo" class="pill" disabled title="Undo (Ctrl+Z)">Undo</button>
+    <button id="redo" class="pill" disabled title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button id="render" class="pill primary" disabled>Render</button>
+  </div>
+  <div class="progress" id="progress" hidden><i></i></div>
+</header>
+
+<main class="stagger">
+  <section class="top">
+    <div class="panel player">
+      <div class="screen" id="screen">
+        <video id="vid" playsinline muted preload="auto" hidden></video>
+        <p class="novideo" id="novideo" hidden>No video in this session. Sound plays on its own clock.</p>
+      </div>
+      <div class="transport">
+        <button id="play" class="pill primary play" disabled>Play</button>
+        <span class="time mono" id="time">0:00.00</span>
+        <label class="knob"><span class="label">Music</span><input type="range" id="k-music" min="-30" max="12" step="0.5"><output></output></label>
+        <label class="knob"><span class="label">Effects</span><input type="range" id="k-fx" min="-30" max="12" step="0.5"><output></output></label>
+        <label class="knob"><span class="label">Master</span><input type="range" id="k-master" min="-24" max="6" step="0.5"><output></output></label>
+      </div>
+    </div>
+    <aside class="panel insp" id="insp" aria-live="polite"></aside>
+  </section>
+
+  <section class="panel tlwrap">
+    <div class="tlbar">
+      <label class="knob"><span class="label">Zoom</span><input type="range" id="zoom" min="1" max="10" step="0.25" value="1"></label>
+      <label class="check"><input type="checkbox" id="follow" checked> Follow playhead</label>
+      <span class="hint">Click a sound to edit it, drag it to retime, double-click to hear it alone. Click the ruler to jump. Space plays, R makes a new take.</span>
+    </div>
+    <div class="tl">
+      <div class="heads" id="heads"></div>
+      <div class="scroller" id="scroller"><div class="track" id="track"></div></div>
+    </div>
+  </section>
+
+  <section class="panel outputs" id="outputs" hidden></section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="shim.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

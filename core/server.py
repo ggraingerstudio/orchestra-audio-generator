@@ -16,6 +16,9 @@ from urllib.parse import unquote, urlparse
 
 from core.engine import Engine, dumps, handle
 
+UI_DIR = Path(__file__).resolve().parent.parent / 'ui'
+mimetypes.add_type('text/javascript', '.js')  # Windows' registry can map .js to text/plain, which breaks modules
+
 
 def serve_stdio(project=None):
     out_lock = threading.Lock()
@@ -99,8 +102,11 @@ def make_http_server(port=0, project=None):
             if path == '/events':
                 return self._events()
             if path.startswith('/files/'):
-                return self._file(unquote(path[len('/files/'):]))
-            self._send(404, '{}')
+                if engine.root is None:
+                    return self._send(404, '{}')
+                return self._file(Path(engine.root), unquote(path[len('/files/'):]))
+            # the editor: ui/ beside core/, index.html at /
+            return self._file(UI_DIR, unquote(path.lstrip('/')) or 'index.html')
 
         def _events(self):
             self.send_response(200)
@@ -123,21 +129,49 @@ def make_http_server(port=0, project=None):
             finally:
                 hub.unsubscribe(q)
 
-        def _file(self, rel):
-            if engine.root is None:
-                return self._send(404, '{}')
-            root = Path(engine.root).resolve()
+        def _file(self, base, rel):
+            root = base.resolve()
             f = (root / rel).resolve()
-            if root not in f.parents or not f.is_file():  # nothing outside the project
+            if root not in f.parents or not f.is_file():  # nothing outside the folder it serves
                 return self._send(404, '{}')
-            self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or 'application/octet-stream')
+            ctype = mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
+            size = f.stat().st_size
+            rng = self.headers.get('Range', '')
+            if not rng.startswith('bytes='):
+                return self._send(200, f.read_bytes(), ctype)
+            # video seeking needs byte ranges: "bytes=start-end", either end may be blank
+            a, _, b = rng[6:].split(',')[0].partition('-')
+            try:
+                start = int(a) if a else max(0, size - int(b))
+                end = min(int(b), size - 1) if a and b else size - 1
+            except ValueError:
+                start, end = size, 0
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header('Content-Range', f'bytes */{size}')
+                self.end_headers()
+                return
+            with f.open('rb') as fh:
+                fh.seek(start)
+                data = fh.read(end - start + 1)
+            self.send_response(206)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+            self.send_header('Accept-Ranges', 'bytes')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
 
     server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
     server.daemon_threads = True
     return server, engine
 
 
-def serve_http(port, project=None):
+def serve_http(port, project=None, open_browser=True):
     server, _ = make_http_server(port, project)
-    print(f'audio engine on http://127.0.0.1:{server.server_address[1]}', flush=True)
+    url = f'http://127.0.0.1:{server.server_address[1]}/'
+    print(f'audio generator on {url}', flush=True)
+    if open_browser:
+        import webbrowser
+        webbrowser.open(url)
     server.serve_forever()

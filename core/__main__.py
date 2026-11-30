@@ -2,7 +2,8 @@
 
 python -m core render path/to/state/session.json   render the mix, the limited final and the video
 python -m core serve [project] --stdio              JSON-RPC over stdin/stdout (how Orchestra runs it)
-python -m core serve [project] [--port 8765]        JSON-RPC over HTTP on 127.0.0.1
+python -m core serve [project] [--port 8765]        the editor and JSON-RPC over HTTP on 127.0.0.1
+                                                    (opens the browser; --no-open to skip)
 """
 import sys
 import time
@@ -34,7 +35,7 @@ def cmd_serve(args):
         server.serve_stdio(project)
     else:
         port = int(args[args.index('--port') + 1]) if '--port' in args else 8765
-        server.serve_http(port, project)
+        server.serve_http(port, project, open_browser='--no-open' not in args)
 
 
 def main(argv):

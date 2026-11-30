@@ -12,6 +12,86 @@
   "path": "inputs/cut.mp4",
   "offset": 0.0
  },
+ "markers": [
+  {
+   "id": "m1",
+   "t": 0,
+   "label": "Prompt",
+   "kind": "scene"
+  },
+  {
+   "id": "m2",
+   "t": 9.5,
+   "label": "Title",
+   "kind": "scene"
+  },
+  {
+   "id": "m3",
+   "t": 12,
+   "label": "Studio",
+   "kind": "scene"
+  },
+  {
+   "id": "m4",
+   "t": 16.4,
+   "label": "Book",
+   "kind": "scene"
+  },
+  {
+   "id": "m5",
+   "t": 21,
+   "label": "Research",
+   "kind": "scene"
+  },
+  {
+   "id": "m6",
+   "t": 27.3,
+   "label": "Interpret",
+   "kind": "scene"
+  },
+  {
+   "id": "m7",
+   "t": 31.5,
+   "label": "Create",
+   "kind": "scene"
+  },
+  {
+   "id": "m8",
+   "t": 41,
+   "label": "Many hands",
+   "kind": "scene"
+  },
+  {
+   "id": "m9",
+   "t": 47,
+   "label": "Needs you",
+   "kind": "scene"
+  },
+  {
+   "id": "m10",
+   "t": 51,
+   "label": "The work",
+   "kind": "scene"
+  },
+  {
+   "id": "m11",
+   "t": 57,
+   "label": "Tools",
+   "kind": "scene"
+  },
+  {
+   "id": "m12",
+   "t": 62,
+   "label": "Close",
+   "kind": "scene"
+  },
+  {
+   "id": "m13",
+   "t": 67,
+   "label": "End title",
+   "kind": "scene"
+  }
+ ],
  "lanes": [
   {
    "id": "hum",
@@ -4175,7 +4255,7 @@
   "gainDb": 0.0
  },
  "master": {
-  "baseDb": 4.05704606407284,
+  "baseDb": 4.057046066052421,
   "gainDb": -3.0,
   "endFade": 0.3,
   "limiter": {

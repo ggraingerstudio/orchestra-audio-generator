@@ -121,7 +121,16 @@ def test_http():
         r = json.loads(urllib.request.urlopen(req).read())
         assert len(r['result']['session']['cues']) == 90
         assert urllib.request.urlopen(base + '/files/state/session.json').status == 200
-        for bad in ['/files/../../etc/passwd', '/files/..%2f..%2fwindows%2fwin.ini', '/files/nope.wav']:
+        # the editor is served at /, and byte ranges work (video seeking needs them)
+        assert b'Audio generator' in urllib.request.urlopen(base + '/').read()
+        assert 'javascript' in urllib.request.urlopen(base + '/app.js').headers['Content-Type']
+        r = urllib.request.urlopen(urllib.request.Request(base + '/files/state/session.json', headers={'Range': 'bytes=0-9'}))
+        assert r.status == 206 and len(r.read()) == 10 and r.headers['Content-Range'].startswith('bytes 0-9/')
+        files = json.loads(urllib.request.urlopen(urllib.request.Request(
+            base + '/rpc', json.dumps(dict(jsonrpc='2.0', id=2, method='takes.files')).encode())).read())['result']
+        assert set(files) == {'cues', 'music', 'video'} and len(files['cues']) == 90
+        for bad in ['/files/../../etc/passwd', '/files/..%2f..%2fwindows%2fwin.ini', '/files/nope.wav',
+                    '/..%2fcore%2fengine.py', '/..%2f..%2fsecret.txt']:
             try:
                 urllib.request.urlopen(base + bad)
                 raise AssertionError(f'served {bad}')

@@ -8,7 +8,7 @@ A full plugin for [Orchestra](https://github.com/ggraingerstudio/orchestra): dro
 
 ## Status
 
-**M0 to M2 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. The engine API (M2) is up over stdio and HTTP. Next: M3, the UI rebuilt in Nocturne against that API.
+**M0 to M3 done:** the trailer's synthesis scripts are split into an engine (`core/`) and a recipe pack (`recipes/trailer/`), the trailer is a session file (`examples/trailer/state/session.json`), and one command renders it through to the limited mix and the video. The engine API (M2) is up over stdio and HTTP, and the editor (M3) is rebuilt in Nocturne against it. Next: M4, cue suggestions from the video.
 
 ## Quick start
 
@@ -24,6 +24,16 @@ That writes `out/mix/mix.wav` (before the limiter), `out/mix/final.wav` (limited
 
 The trailer's video (`examples/trailer/inputs/cut.mp4`) isn't in git; copy it there to get the video output.
 
+## The editor
+
+```
+.venv\Scripts\python -m core serve examples/trailer
+```
+
+Opens the editor in your browser at http://127.0.0.1:8765. Video and timeline on one screen: pick a sound to change its level, fades, length, timing or take, make a new take, solo and mute lanes, set music, effects and master, undo and redo, and Render. Every change is saved to the session as you make it, and changes made through the engine by anything else (an agent, a script) show up live.
+
+`ui/` is plain HTML, CSS and JavaScript with no build step. It talks to the engine only through `window.orchestra` (plugin spec section 7); `ui/shim.js` provides that object when the editor runs on its own.
+
 ## Engine API
 
 ```
@@ -31,7 +41,7 @@ The trailer's video (`examples/trailer/inputs/cut.mp4`) isn't in git; copy it th
 .venv\Scripts\python -m core serve examples/trailer --stdio    # JSON-RPC lines on stdin/stdout (Orchestra)
 ```
 
-JSON-RPC 2.0. Over HTTP: `POST /rpc`, `GET /events` (server-sent events), `GET /files/<path>` (files inside the open project only). Over stdio, events arrive as `event` notifications.
+JSON-RPC 2.0. Over HTTP: `GET /` (the editor), `POST /rpc`, `GET /events` (server-sent events), `GET /files/<path>` (files inside the open project only, with byte ranges). Over stdio, events arrive as `event` notifications.
 
 | Method | Does |
 | --- | --- |
@@ -42,10 +52,11 @@ JSON-RPC 2.0. Over HTTP: `POST /rpc`, `GET /events` (server-sent events), `GET /
 | `cue.set {id, patch}` | Change one cue's gain, fades, length, shift, timing, take or mute (a patch under the hood) |
 | `cue.regenerate {id}` | Add a take with a fresh seed, select it, render it |
 | `cue.render {id, takes?}` / `music.render` | Render takes or the music bed into the cache |
+| `takes.files` / `takes.prepare` | Which takes are rendered (paths), and a job that renders every selected take and the music |
 | `render.mix` | Mix, limited final, stems, video; writes `out/outputs.json` |
 | `job.status {id}` / `job.cancel {id}` | Renders run as background jobs |
 
-Events: `session_changed`, `progress`, `take_rendered`, `artifact_written`, `job_done`, `log`.
+Events: `session_changed`, `progress`, `take_rendered`, `music_rendered`, `artifact_written`, `job_done`, `log`.
 
 `orchestra.plugin.json` is the plugin manifest (Orchestra plugin contract 1.0). It lists only what is built so far.
 
@@ -53,6 +64,7 @@ Events: `session_changed`, `progress`, `take_rendered`, `artifact_written`, `job
 
 - `core/`: the engine. `dsp.py` (oscillators, filters, noise, reverb), `render.py` (takes, cache, mixdown, outputs), `engine.py` (session, patches, undo, jobs) and `server.py` (stdio and HTTP).
 - `recipes/`: sound recipes, `f(variant, **params)`, registered by name such as `trailer.whoosh`. `recipes/trailer/` holds the trailer's 26 recipes and its music bed.
+- `ui/`: the editor (`index.html`, `style.css`, `app.js`) and the standalone bridge (`shim.js`).
 - `examples/trailer/`: the trailer as a project: `state/session.json`, with `takes/` and `out/` generated.
 - `tools/`: the trailer converter and `compare.py` for checking two renders against each other.
 

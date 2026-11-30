@@ -274,6 +274,34 @@ class Engine:
             return dict(cue=id, takes=out)
         return self._submit('cue.render', run)
 
+    def takes_files(self):
+        """What is already rendered: {cues: {id: {take: path|null}}, music: path|null, video: path|null}."""
+        with self.lock:
+            s, root = self.session, self.root
+            rel = lambda f: str(f.relative_to(root)).replace('\\', '/') if f.exists() else None  # noqa: E731
+            cues = {c['id']: {t['id']: rel(render.take_file(root, c, t)) for t in c['takes']} for c in s['cues']}
+            music = rel(render.music_file(root, s['music'])) if s.get('music') else None
+            v = (s.get('video') or {}).get('path')
+            return dict(cues=cues, music=music, video=v if v and (Path(root) / v).is_file() else None)
+
+    def takes_prepare(self):
+        """Render every cue's selected take and the music bed, so the editor can play the session."""
+        def run(snap, root, progress):
+            cues = snap['cues']
+            for k, c in enumerate(cues):
+                t = {t['id']: t for t in c['takes']}[c['take']]
+                if not render.take_file(root, c, t).exists():
+                    progress(k / max(1, len(cues)), c['id'])
+                    render.take_audio(root, c, t)
+                    f = str(render.take_file(root, c, t).relative_to(root)).replace('\\', '/')
+                    self.emit('take_rendered', dict(cue=c['id'], take=t['id'], file=f))
+            if snap.get('music') and not render.music_file(root, snap['music']).exists():
+                progress(0.95, 'music')
+                render.music_audio(root, snap['music'])
+                self.emit('music_rendered', dict(file=str(render.music_file(root, snap['music']).relative_to(root)).replace('\\', '/')))
+            return dict(ok=True)
+        return self._submit('takes.prepare', run)
+
     def music_render(self):
         def run(snap, root, progress):
             progress(0, 'music')
@@ -324,6 +352,7 @@ class Engine:
         'session.open': session_open, 'session.create': session_create, 'session.get': session_get,
         'session.patch': session_patch, 'session.undo': session_undo, 'session.redo': session_redo,
         'cue.set': cue_set, 'cue.regenerate': cue_regenerate, 'cue.render': cue_render,
+        'takes.files': takes_files, 'takes.prepare': takes_prepare,
         'music.render': music_render, 'render.mix': render_mix,
         'job.status': job_status, 'job.cancel': job_cancel,
     }

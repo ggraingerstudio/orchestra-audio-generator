@@ -112,11 +112,17 @@ add('settle-shelf', 'Covers settle', 'ui', 64.45, -22, 'settle', wet=0.2)
 add('chime-end', 'End title chime', 'orb', 67.0, -12, 'chime', wet=0.6)
 
 
+SCENES = [(0, 'Prompt'), (9.5, 'Title'), (12, 'Studio'), (16.4, 'Book'), (21, 'Research'), (27.3, 'Interpret'),
+          (31.5, 'Create'), (41, 'Many hands'), (47, 'Needs you'), (51, 'The work'), (57, 'Tools'), (62, 'Close'),
+          (67, 'End title')]  # from the trailer sound editor
+
+
 def session_from(settings):
     s = dict(
         format='orchestra-audio/1', sampleRate=48000, duration=71.533, length=72.0,
         tempo=dict(bpm=120, key='D', beatOffset=9.0),
         video=dict(path='inputs/cut.mp4', offset=0.0),
+        markers=[dict(id=f'm{i + 1}', t=t, label=label, kind='scene') for i, (t, label) in enumerate(SCENES)],
         lanes=[dict(id='hum', name='Orb hum', gainDb=0.0), dict(id='orb', name='Orb', gainDb=0.0),
                dict(id='ui', name='Interface', gainDb=0.0), dict(id='music', name='Musical', gainDb=0.0),
                dict(id='motion', name='Motion', gainDb=0.0)],

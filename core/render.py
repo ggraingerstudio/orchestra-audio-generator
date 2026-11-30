@@ -77,10 +77,13 @@ def write_outputs(root, files):
     p.write_text(json.dumps(dict(files=files), indent=1), encoding='utf-8')
 
 
+def music_file(root, music):
+    return Path(root) / 'takes' / 'music' / f"bed-{_key(music['generator'], music.get('seed', 0))}.wav"
+
+
 def music_audio(root, music):
     g = music['generator']
-    k = _key(g, music.get('seed', 0))
-    return _cached(Path(root) / 'takes' / 'music' / f'bed-{k}.wav',
+    return _cached(music_file(root, music),
                    lambda: stereo(np.asarray(recipes.get(g['recipe'])(music.get('seed', 0), **g.get('params', {})), float)))
 
 
@@ -93,8 +96,9 @@ def mixdown(session, root, defaults=False):
     n = int(session['length'] * SR)
     fx = np.zeros((n, 2))
     lanes = {l['id']: (0 if defaults else l.get('gainDb', 0)) for l in session['lanes']}
+    muted_lanes = set() if defaults else {l['id'] for l in session['lanes'] if l.get('mute')}
     for c in session['cues']:
-        if c.get('mute') and not defaults:
+        if not defaults and (c.get('mute') or c['lane'] in muted_lanes):
             continue
         takes = {t['id']: t for t in c['takes']}
         y = take_audio(root, c, takes[c['takes'][0]['id'] if defaults else c['take']])
