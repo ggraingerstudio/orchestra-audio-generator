@@ -37,7 +37,7 @@ def run_claude(prompt, cwd, timeout=600, model='sonnet'):
     return data.get('result', '')
 
 
-def build_prompt(session, moments, frames, brief, catalog):
+def build_prompt(session, moments, frames, brief, catalog, libraries=None):
     lanes = [dict(id=l['id'], name=l['name']) for l in session['lanes']]
     existing = [dict(t=round(c['t'] + c.get('shift', 0), 2), lane=c['lane'], label=c['label']) for c in session['cues']]
     frame_list = '\n'.join(f'- {t:.2f} s: {p}' for t, p in frames)
@@ -57,7 +57,7 @@ Recipes you can use (name, what it sounds like, parameters with defaults):
 
 Lanes already in the session: {json.dumps(lanes)}
 Sounds already placed (do not duplicate them): {json.dumps(existing) if existing else 'none'}
-
+{library_note(libraries)}
 Rules:
 - Only score what is on screen. Not every moment needs a sound, and some sounds belong between moments (a whoosh starts just before the motion it covers).
 - Use lanes to group sounds by kind. Reuse the existing lanes; add a new lane only for a new kind of sound (ids are short lowercase slugs).
@@ -121,7 +121,16 @@ def new_takes(cid, salt=''):
     return [dict(id='abcd'[v], variant=v, seed=zlib.crc32(f'{cid}/{salt}{v}'.encode()) & 0x7fffffff) for v in range(4)]
 
 
-def check_cues(reply, session, catalog):
+def library_note(summary):
+    if not summary or not summary['libraries']:
+        return ''
+    return f"""
+The user's own sound libraries: {json.dumps(summary['libraries'])}. Common words in their file names: {', '.join(summary['common_tags'])}.
+Prefer the user's recordings where they fit: add "search": "two or three words" to a sound and the best matches from those libraries become its takes. Still give a recipe or synth as the fallback, used when the search finds nothing.
+"""
+
+
+def check_cues(reply, session, catalog, search=None):
     """Validate a model reply. Returns (lanes to add, cues to add, problems) with cues complete."""
     problems = []
     if not isinstance(reply, dict):
@@ -142,8 +151,13 @@ def check_cues(reply, session, catalog):
         if not isinstance(c, dict):
             problems.append(f'{where}: not an object'); continue
         recipe, params = c.get('recipe'), c.get('params') or {}
-        patch = None
-        if recipe is None and 'synth' in c:
+        patch, found = None, None
+        q = c.get('search')
+        if search and isinstance(q, str) and q.strip():
+            found = search(q.strip()[:120], 4) or None  # the user's own recordings first
+        if found:
+            recipe, params = 'sound', {}
+        elif recipe is None and 'synth' in c:
             patch, why = synth.check_patch(c['synth'])
             if patch is None:
                 problems.append(f'{where}: the designed sound was refused ({"; ".join(why)[:160]})'); continue
@@ -158,7 +172,7 @@ def check_cues(reply, session, catalog):
                 new_lanes[lane] = dict(id=lane, name=lane, gainDb=0.0)
             else:
                 problems.append(f'{where}: bad lane'); continue
-        allowed = catalog[recipe]['params'] if patch is None else {}
+        allowed = catalog[recipe]['params'] if patch is None and not found else {}
         if not isinstance(params, dict) or any(k not in allowed or not _param_ok(allowed[k], v) for k, v in params.items()):
             problems.append(f'{where}: parameters that {recipe} does not take'); continue
         label = c.get('label') if isinstance(c.get('label'), str) and c['label'].strip() else recipe.split('.')[-1]
@@ -176,8 +190,9 @@ def check_cues(reply, session, catalog):
         cues.append(dict(
             id=cid, label=label, lane=lane, t=round(float(c['t']), 3), baseDb=round(level, 1), wet=round(wet, 2),
             reverb='room',
-            generator=dict(type='synth', patch=patch) if patch else dict(type='recipe', recipe=recipe, params=params),
-            takes=new_takes(cid),
+            generator=dict(type='sound') if found else dict(type='synth', patch=patch) if patch else dict(type='recipe', recipe=recipe, params=params),
+            takes=[dict(id='abcd'[k], source=dict(kind='library', library=h['library'], entry=h['id'], name=h['name']),
+                        licence=h['licence'], credit=h['library_name']) for k, h in enumerate(found)] if found else new_takes(cid),
             take='a', gainDb=0.0, fadeIn=0.0, fadeOut=0.0, len=1.0, shift=0.0, mute=False,
             licence='generated', suggested=True,
         ))

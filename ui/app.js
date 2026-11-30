@@ -26,6 +26,9 @@ const jobs = new Map() // job id -> what it is, for the progress bar
 let previewWhenReady = null
 let analysis = null // detected cuts and motion peaks (state/analysis.json)
 let proposal = null // the last suggestion: { lanes, cues, problems }
+let sources = { libraries: [], connected: {}, licences: [] }
+let found = null // the last search in the sound panel: { cue, q, results, errors }
+const player = new Audio() // previews of search results
 
 // ---------------- audio graph ----------------
 const ctx = new (window.AudioContext || window.webkitAudioContext)()
@@ -208,6 +211,9 @@ O.engine.on('job_done', ({ job, result, error, cancelled }) => {
   if (what === 'Finding moments') toast(`Found ${result.cuts.length} cuts and ${result.peaks.length} motion peaks. They are marked on the ruler.`)
   if (what === 'Suggesting sounds') showProposal(result)
   if (what === 'Designing a sound') toast(`Redesigned as “${result.label}”. Undo brings the old sound back.`)
+  if (what === 'Adding a library' || what === 'Rescanning a library') { loadSources(); toast(`${result.name}: ${result.count} sounds indexed${result.skipped ? `, ${result.skipped} files skipped` : ''}.`) }
+  if (what === 'Fetching sounds') toast(`${result.takes} recorded take${result.takes === 1 ? '' : 's'} in. Undo brings the old sound back.`)
+  if (what === 'Generating with ElevenLabs') toast(`Generated take ${result.take}, saved in the project.`)
   status()
 })
 function track(job, what) { jobs.set(job, what); $('#progress').hidden = false }
@@ -403,15 +409,27 @@ function renderInspector() {
     return
   }
   const c = cueOf(sel), t0 = c.t + (c.shift || 0), lane = laneOf(c.lane)
-  const takes = c.takes.map((t) => `<button class="chip${t.id === c.take ? ' on' : ''}" data-take="${esc(t.id)}" aria-pressed="${t.id === c.take}" title="${pathOf(c, t.id) ? `Take ${t.id}` : `Take ${t.id} (renders when picked)`}">${esc(t.id)}</button>`).join('')
+  const recorded = c.generator?.type === 'sound'
+  const takes = c.takes.map((t) => `<button class="chip${t.id === c.take ? ' on' : ''}" data-take="${esc(t.id)}" aria-pressed="${t.id === c.take}" title="${t.source ? esc(t.source.name) : pathOf(c, t.id) ? `Take ${t.id}` : `Take ${t.id} (renders when picked)`}">${esc(t.id)}</button>`).join('')
+  const cur = c.takes.find((t) => t.id === c.take) || {}
+  const hits = found && found.cue === c.id
+    ? (found.results.length
+      ? `<ul class="hits">${found.results.map((r, i) => `<li><input type="checkbox" data-h="${i}" aria-label="Use ${esc(r.name)}"><button class="chip" data-play="${i}" aria-label="Play ${esc(r.name)}">Play</button><span>${esc(r.name)}</span><span class="meta">${r.duration.toFixed(1)} s · ${esc(r.source === 'library' ? r.library_name : 'Freesound')} · ${esc(r.licence)}</span></li>`).join('')}</ul>
+         <div class="btns"><button class="pill primary" id="i-use" disabled>Use as takes</button><span class="sg-note">Tick up to four; they become takes a to d.</span></div>`
+      : '<p>No matches. Try other words, or add a library in Sources.</p>') + found.errors.map((e) => `<p>${esc(e)}</p>`).join('')
+    : ''
   const params = Object.entries(c.generator?.params || {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(' · ')
   box.innerHTML = `<h2>${esc(c.label)}</h2>
     <div class="sub label">${esc(lane ? lane.name : c.lane)} · starts ${t0.toFixed(2)} s${c.shift ? ` (moved ${c.shift > 0 ? '+' : ''}${Math.round(c.shift * 1000)} ms)` : ''}</div>
-    <div class="takes"><span class="label">Take</span>${takes}<button class="pill primary" id="i-regen" title="Render a new take of this sound (R)">New take</button></div>
+    <div class="takes"><span class="label">Take</span>${takes}${recorded ? '' : '<button class="pill primary" id="i-regen" title="Render a new take of this sound (R)">New take</button>'}</div>
     ${!bufOf(c) ? '<p>This take is rendering.</p>' : ''}
     <div class="design"><label class="sg-brief"><span class="label">Describe the sound you want</span>
       <input id="i-ask" type="text" maxlength="1000" placeholder="Softer and glassier, like a drop in a bowl"></label>
-      <button class="pill" id="i-design" title="Claude designs a new sound for this moment; Undo brings the old one back">Redesign</button></div>
+      <button class="pill" id="i-design" title="Claude designs a new sound for this moment; Undo brings the old one back">Redesign</button>
+      ${sources.connected.elevenlabs ? '<button class="pill" id="i-gen" title="Uses your ElevenLabs credits; the sound is saved in the project">Generate with ElevenLabs</button>' : ''}</div>
+    <div class="find"><span class="label">Find a recorded sound</span>
+      <form id="i-find"><input id="i-q" type="search" maxlength="200" placeholder="${sources.libraries.length || sources.connected.freesound ? 'whoosh air fast' : 'Add a library or Freesound in Sources first'}" value="${esc(found && found.cue === c.id ? found.q : '')}"><button class="pill" type="submit">Search</button></form>
+      ${hits}</div>
     <label class="row"><span>Level</span><input type="range" id="i-gain" min="-30" max="12" step="0.5" value="${c.gainDb || 0}"><output>${dbf(c.gainDb || 0)}</output></label>
     <label class="row"><span>Fade in</span><input type="range" id="i-fi" min="0" max="1.5" step="0.01" value="${c.fadeIn || 0}"><output>${Math.round((c.fadeIn || 0) * 1000)} ms</output></label>
     <label class="row"><span>Fade out</span><input type="range" id="i-fo" min="0" max="2" step="0.01" value="${c.fadeOut || 0}"><output>${Math.round((c.fadeOut || 0) * 1000)} ms</output></label>
@@ -421,10 +439,12 @@ function renderInspector() {
       <button class="pill warn${c.mute ? ' on' : ''}" id="i-mute" aria-pressed="${!!c.mute}">${c.mute ? 'Muted' : 'Mute'}</button>
       <button class="pill${solo.has(sel) ? ' on' : ''}" id="i-solo" aria-pressed="${solo.has(sel)}">Solo</button>
       <button class="pill" id="i-reset">Reset</button><button class="pill" id="i-close">Done</button></div>
-    <div class="recipe">${c.generator?.type === 'synth'
+    <div class="recipe">${recorded
+      ? `<span class="label">Recorded takes</span><ul>${c.takes.map((t) => `<li>${esc(t.id)}: ${esc(t.source.name)} · ${esc(t.licence || 'unknown')}${t.credit ? ' · ' + esc(t.credit) : ''}</li>`).join('')}</ul>`
+      : c.generator?.type === 'synth'
       ? `<span class="label">Designed sound</span><details><summary class="mono">${c.generator.patch.layers.length} layer${c.generator.patch.layers.length === 1 ? '' : 's'}, ${c.generator.patch.dur} s</summary><code>${esc(JSON.stringify(c.generator.patch))}</code></details>`
       : `<span class="label">Recipe</span><code>${esc(c.generator?.recipe || 'file')}${params ? ' · ' + esc(params) : ''}</code>`}
-      <span class="flag" title="Licences are flagged, not enforced">Licence: ${esc(c.licence || 'generated')}</span></div>`
+      <span class="flag" title="Licences are flagged, not enforced">Licence: ${esc(recorded ? cur.licence || 'unknown' : c.licence || 'generated')}</span></div>`
 
   const bind = (q, key, out) => {
     const r = $(q)
@@ -440,7 +460,38 @@ function renderInspector() {
   bind('#i-len', 'len', (v) => Math.round(v * 100) + '%')
   box.querySelectorAll('[data-take]').forEach((b) => b.addEventListener('click', () => pickTake(c, b.dataset.take)))
   box.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => setCue(c.id, { shift: Math.round(((c.shift || 0) + +b.dataset.n) * 1000) / 1000 })))
-  $('#i-regen').onclick = () => newTake(c.id)
+  if ($('#i-regen')) $('#i-regen').onclick = () => newTake(c.id)
+  $('#i-find').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const q = $('#i-q').value.trim()
+    if (!q) return
+    try { found = { cue: c.id, q, ...(await call('sounds.search', { query: q, limit: 12 })) } } catch (err) { return toast(err.message) }
+    renderInspector()
+  })
+  const ticks = () => [...document.querySelectorAll('#insp [data-h]')]
+  ticks().forEach((b) => b.addEventListener('change', () => {
+    const on = ticks().filter((x) => x.checked)
+    if (on.length > 4) { b.checked = false; return toast('Up to four takes.') }
+    $('#i-use').disabled = !on.length
+  }))
+  document.querySelectorAll('#insp [data-play]').forEach((b) => b.addEventListener('click', () => {
+    const r = found.results[+b.dataset.play]
+    player.src = r.source === 'library' ? O.libraryUrl(r.library, r.id) : r.preview
+    player.play().catch(() => toast('Could not play that preview.'))
+  }))
+  if ($('#i-use')) $('#i-use').onclick = async () => {
+    const picks = ticks().filter((x) => x.checked).map((x) => found.results[+x.dataset.h]).map((r) => ({ source: r.source, library: r.library, id: r.id, name: r.name }))
+    previewWhenReady = c.id
+    found = null
+    try { track((await call('cue.use_sounds', { id: c.id, picks })).job, 'Fetching sounds') } catch (e) { toast(e.message) }
+  }
+  if ($('#i-gen')) $('#i-gen').onclick = async () => {
+    const prompt = $('#i-ask').value.trim()
+    if (!prompt) { toast('Describe the sound first.'); return $('#i-ask').focus() }
+    previewWhenReady = c.id
+    $('#i-gen').disabled = true
+    try { track((await call('cue.generate', { id: c.id, prompt })).job, 'Generating with ElevenLabs') } catch (e) { $('#i-gen').disabled = false; toast(e.message) }
+  }
   const design = async () => {
     const request = $('#i-ask').value.trim()
     if (!request) return $('#i-ask').focus()
@@ -478,6 +529,46 @@ function showOutputs(files) {
   const box = $('#outputs')
   box.hidden = false
   box.innerHTML = `<span class="label">Last render</span><ul>${files.map((f) => `<li><a href="${O.fileUrl(f)}" download>${esc(f.replace(/^out\//, ''))}</a></li>`).join('')}</ul>`
+}
+
+// ---------------- sources ----------------
+async function loadSources() {
+  try { sources = await call('sources.list') } catch (e) { return toast(e.message) }
+  $('#src-licence').innerHTML = sources.licences.map((l) => `<option value="${esc(l)}">${esc(l === 'own' ? 'My own recordings' : l === 'royalty-free' ? 'Royalty-free (bought)' : l)}</option>`).join('')
+  $('#src-libs').innerHTML = sources.libraries.length
+    ? `<ul class="libs">${sources.libraries.map((l) => `<li><b>${esc(l.name)}</b><span class="label">${l.count} sounds · ${esc(l.licence)}</span><span class="mono">${esc(l.path)}</span>
+        <button class="pill" data-rescan="${esc(l.id)}">Rescan</button><button class="pill" data-remove="${esc(l.id)}">Remove</button></li>`).join('')}</ul>`
+    : '<p class="sg-note">No libraries yet. Add a folder of sound files below; they stay where they are.</p>'
+  $('#src-libs').querySelectorAll('[data-rescan]').forEach((b) => b.addEventListener('click', async () => {
+    try { track((await call('library.rescan', { id: b.dataset.rescan })).job, 'Rescanning a library') } catch (e) { toast(e.message) }
+  }))
+  $('#src-libs').querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', async () => {
+    if (!(await O.requestApproval({ title: 'Remove this library?', body: 'Its files stay on disk. Sounds already used as takes stop playing until it is added again.' }))) return
+    try { await call('library.remove', { id: b.dataset.remove }); loadSources() } catch (e) { toast(e.message) }
+  }))
+  for (const [s, el] of [['freesound', '#fs-state'], ['elevenlabs', '#el-state']]) {
+    $(el).innerHTML = sources.connected[s] ? '<span class="ok">· connected</span>' : '· not connected'
+  }
+  if (sel) renderInspector()
+}
+$('#open-sources').addEventListener('click', () => { $('#sources').hidden = false; $('#src-path').focus() })
+$('#src-close').addEventListener('click', () => { $('#sources').hidden = true })
+$('#src-add').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  try {
+    track((await call('library.add', { path: $('#src-path').value.trim(), name: $('#src-name').value.trim() || null, licence: $('#src-licence').value })).job, 'Adding a library')
+    $('#src-path').value = ''; $('#src-name').value = ''
+  } catch (err) { toast(err.message) }
+})
+for (const [s, input, btn] of [['freesound', '#fs-key', '#fs-save'], ['elevenlabs', '#el-key', '#el-save']]) {
+  $(btn).addEventListener('click', async () => {
+    try {
+      sources.connected = (await call('sources.set_key', { source: s, key: $(input).value.trim() })).connected
+      $(input).value = ''
+      toast(sources.connected[s] ? 'Connected.' : 'Key removed.')
+      loadSources()
+    } catch (e) { toast(e.message) }
+  })
 }
 
 // ---------------- moments and suggestions ----------------
@@ -549,6 +640,7 @@ async function start() {
   }
   if (F.video) { hasVideo = true; vid.src = O.fileUrl(F.video); vid.hidden = false } else { $('#novideo').hidden = false }
   $('#find').disabled = $('#open-suggest').disabled = !hasVideo
+  loadSources()
   // what an earlier session found and asked for, if anything
   try { const st = await call('state.get'); analysis = st.analysis; if (st.brief) $('#sg-brief').value = st.brief } catch (e) { console.warn(e) }
   fitZoom(); drawTimeline()

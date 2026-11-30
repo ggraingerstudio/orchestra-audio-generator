@@ -2,7 +2,7 @@
   "contract": "1.0",
   "id": "audio-generator",
   "name": "Audio generator",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "kind": "full",
   "category": "Motion",
   "description": "Scores a video: a music track that follows the cut, with sound effects layered on top.",
@@ -57,6 +57,23 @@
       }
     },
     {
+      "name": "find_sounds",
+      "method": "sounds.search",
+      "description": "Search the user's sound libraries and Freesound",
+      "params": {
+        "query": "string"
+      }
+    },
+    {
+      "name": "use_sounds",
+      "method": "cue.use_sounds",
+      "description": "Make one to four found sounds a cue's takes",
+      "params": {
+        "id": "string",
+        "picks": "object[]"
+      }
+    },
+    {
       "name": "regenerate_cue",
       "method": "cue.regenerate",
       "description": "Make a new take of one sound and select it",
@@ -76,7 +93,9 @@
   ],
   "requires": {
     "providers": [
-      "anthropic"
+      "anthropic",
+      "freesound?",
+      "elevenlabs?"
     ],
     "gpu": "none",
     "mcps": [],
@@ -86,8 +105,12 @@
     ]
   },
   "permissions": {
-    "fs": "slot",
-    "network": [],
+    "fs": "slot + the folders the user adds as libraries (read-only)",
+    "network": [
+      "freesound.org",
+      "cdn.freesound.org",
+      "api.elevenlabs.io"
+    ],
     "exec": true
   }
 }

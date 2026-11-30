@@ -16,7 +16,7 @@ from pathlib import Path
 import soundfile as sf
 
 import recipes
-from core import analyze, render, suggest, synth
+from core import analyze, library, online, render, suggest, synth
 
 VERSION = '0.2.0'
 
@@ -227,6 +227,8 @@ class Engine:
         with self.lock:
             i = self._cue_index(id)
             c = self.session['cues'][i]
+            if c['generator'].get('type') == 'sound':
+                raise RpcError(-32006, 'This sound is a recording, so a new take is another recording: search for more, or generate one.')
             n = len(c['takes'])
             tid = _take_id(n)
             v = variant if variant is not None else random.randrange(4)
@@ -371,13 +373,13 @@ class Engine:
             text = bf.read_text(encoding='utf-8') if bf.exists() else ''
             cat = recipes.catalog()
             progress(0.25, 'Claude is watching the frames')
-            reply = self.claude(suggest.build_prompt(snap, moments, frames, text, cat), root)
+            reply = self.claude(suggest.build_prompt(snap, moments, frames, text, cat, library.summary()), root)
             progress(0.95, 'checking the suggestions')
             try:
                 parsed = suggest.parse_json(reply)
             except ValueError as e:
                 raise RuntimeError(f'Could not read the suggestions: {e}')
-            lanes, cues, problems = suggest.check_cues(parsed, snap, cat)
+            lanes, cues, problems = suggest.check_cues(parsed, snap, cat, search=library.search)
             return dict(lanes=lanes, cues=cues, problems=problems, moments=len(moments))
         return self._submit('cues.suggest', run)
 
@@ -394,6 +396,9 @@ class Engine:
             g = cue['generator']
             if g.get('type') == 'synth':
                 current = 'a synth patch: ' + json.dumps(g['patch'])
+            elif g.get('type') == 'sound':
+                src = {t['id']: t for t in cue['takes']}[cue['take']]['source']
+                current = f"a recorded sound, {src.get('name', 'unnamed')!r} ({src.get('kind')})"
             else:
                 meta = recipes.META.get(g.get('recipe'), {}) if recipes.get(g['recipe']) else {}
                 current = f"the recipe {g['recipe']} ({meta.get('about', '')}) with parameters {json.dumps(g.get('params', {}))}"
@@ -440,6 +445,136 @@ class Engine:
             self.emit('take_rendered', dict(cue=id, take='a', file=fa))
             return dict(cue=id, label=new['label'], measured=m, before=measured, problems=problems)
         return self._submit('cue.design', run)
+
+    # ---- sources: your libraries, Freesound, ElevenLabs ----
+    def sources_list(self):
+        return dict(libraries=library.libraries(), connected=online.connected(), licences=library.LICENCES)
+
+    def sources_set_key(self, source, key):
+        if source not in online.SOURCES or not isinstance(key, str) or len(key) > 200:
+            raise RpcError(-32602, 'give a source (freesound or elevenlabs) and a key')
+        online.set_key(source, key)
+        if key and source == 'freesound':
+            try:
+                online.fs_search('test', 1)
+            except online.SourceError as e:
+                online.set_key(source, '')
+                raise RpcError(-32005, f'That key was not saved. {e}')
+        return dict(connected=online.connected())
+
+    def library_add(self, path, name=None, licence='own'):
+        if not isinstance(path, str) or not Path(path).expanduser().is_dir():
+            raise RpcError(-32602, f'There is no folder at {path!r}.')
+
+        def run(snap, root, progress):
+            return library.add(path, name, licence, progress=lambda f, m: progress(f, f'scanning {m}'))
+        return self._submit('library.add', run)
+
+    def library_rescan(self, id):
+        def run(snap, root, progress):
+            return library.rescan(id, progress=lambda f, m: progress(f, f'scanning {m}'))
+        return self._submit('library.rescan', run)
+
+    def library_remove(self, id):
+        try:
+            library.remove(id)
+        except ValueError as e:
+            raise RpcError(-32602, str(e))
+        return dict(ok=True)
+
+    def sounds_search(self, query, limit=12, max_duration=None):
+        if not isinstance(query, str) or not query.strip():
+            raise RpcError(-32602, 'search for some words')
+        limit = max(1, min(40, int(limit)))
+        results, errors = library.search(query, limit, max_duration), []
+        if online.key('freesound'):
+            try:
+                results += online.fs_search(query, limit, max_duration)
+            except online.SourceError as e:
+                errors.append(f'Freesound: {e}')
+        return dict(results=results, errors=errors)
+
+    def _source_for(self, pick):
+        """Turn a picked result into a take source, from the index or from Freesound itself."""
+        if not isinstance(pick, dict):
+            raise RuntimeError('a pick must be an object')
+        if pick.get('source') == 'library':
+            lib, e = library.entry(pick.get('library'), pick.get('id'))
+            if not e:
+                raise RuntimeError(f"{pick.get('name', 'That sound')} is not in your libraries.")
+            return dict(kind='library', library=lib['id'], entry=e['id'], name=e['name']), lib['licence'], lib['name']
+        if pick.get('source') == 'freesound':
+            s = online.fs_sound(pick.get('id'))
+            online.fs_file(s['id'])
+            return dict(kind='freesound', id=s['id'], name=s['name'], url=s['url']), s['licence'], s['credit']
+        raise RuntimeError('unknown source')
+
+    def _set_sound_takes(self, id, takes, take):
+        with self.lock:
+            i = self._cue_index(id)
+            self.session_patch([dict(op='replace', path=f'/cues/{i}/generator', value=dict(type='sound')),
+                                dict(op='replace', path=f'/cues/{i}/takes', value=takes),
+                                dict(op='replace', path=f'/cues/{i}/take', value=take)])
+            return copy.deepcopy(self.session['cues'][i])
+
+    def _render_takes(self, root, cue, progress):
+        for k, t in enumerate(cue['takes']):
+            progress(0.6 + 0.4 * k / len(cue['takes']), t['source'].get('name', t['id']))
+            render.take_audio(root, cue, t)
+            f = str(render.take_file(root, cue, t).relative_to(root)).replace('\\', '/')
+            self.emit('take_rendered', dict(cue=cue['id'], take=t['id'], file=f))
+
+    def cue_use_sounds(self, id, picks):
+        """Make one to four found sounds the cue's takes (the first is selected). One undo puts the old sound back."""
+        if not isinstance(picks, list) or not 1 <= len(picks) <= 4:
+            raise RpcError(-32602, 'pick one to four sounds')
+        with self.lock:
+            self._cue_index(id)
+
+        def run(snap, root, progress):
+            takes = []
+            for k, p in enumerate(picks):
+                progress(0.5 * k / len(picks), 'fetching ' + str(p.get('name', '') if isinstance(p, dict) else '')[:40])
+                try:
+                    src, lic, credit = self._source_for(p)
+                except online.SourceError as e:
+                    raise RuntimeError(str(e))
+                takes.append(dict(id='abcd'[k], source=src, licence=lic, credit=credit))
+            cue = self._set_sound_takes(id, takes, 'a')
+            self._render_takes(Path(root), cue, progress)
+            return dict(cue=id, takes=len(takes))
+        return self._submit('cue.use_sounds', run)
+
+    def cue_generate(self, id, prompt, duration=None):
+        """One new ElevenLabs sound for the cue, saved into the project (it costs credits and can't be re-made)."""
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 1000:
+            raise RpcError(-32602, 'describe the sound in 1 to 1000 characters')
+        if not online.key('elevenlabs'):
+            raise RpcError(-32005, 'ElevenLabs is not connected. Add an API key in Sources.')
+        with self.lock:
+            cue = copy.deepcopy(self.session['cues'][self._cue_index(id)])
+
+        def run(snap, root, progress):
+            progress(0.1, 'ElevenLabs is generating')
+            try:
+                data = online.el_generate(prompt, duration)
+            except online.SourceError as e:
+                raise RuntimeError(str(e))
+            gen_dir = Path(root) / 'inputs' / 'generated'
+            gen_dir.mkdir(parents=True, exist_ok=True)
+            n = len(list(gen_dir.glob(f"{cue['id']}-*.mp3"))) + 1
+            f = gen_dir / f"{cue['id']}-{n}.mp3"
+            f.write_bytes(data)
+            src = dict(kind='generated', provider='elevenlabs', file=f.relative_to(root).as_posix(), name=prompt.strip()[:60])
+            with self.lock:
+                cur = self.session['cues'][self._cue_index(id)]
+                takes = copy.deepcopy(cur['takes']) if cur['generator'].get('type') == 'sound' else []
+            tid = _take_id(len(takes))
+            takes.append(dict(id=tid, source=src, licence='ElevenLabs', credit='ElevenLabs'))
+            new = self._set_sound_takes(id, takes, tid)
+            self._render_takes(Path(root), dict(new, takes=[takes[-1]]), progress)
+            return dict(cue=id, take=tid, file=src['file'])
+        return self._submit('cue.generate', run)
 
     def music_render(self):
         def run(snap, root, progress):
@@ -493,6 +628,9 @@ class Engine:
         'cue.set': cue_set, 'cue.regenerate': cue_regenerate, 'cue.render': cue_render,
         'takes.files': takes_files, 'takes.prepare': takes_prepare,
         'state.get': state_get, 'analyze.video': analyze_video, 'cues.suggest': cues_suggest, 'cue.design': cue_design,
+        'sources.list': sources_list, 'sources.set_key': sources_set_key, 'library.add': library_add,
+        'library.rescan': library_rescan, 'library.remove': library_remove, 'sounds.search': sounds_search,
+        'cue.use_sounds': cue_use_sounds, 'cue.generate': cue_generate,
         'music.render': music_render, 'render.mix': render_mix,
         'job.status': job_status, 'job.cancel': job_cancel,
     }

@@ -37,6 +37,8 @@ if (!window.orchestra) {
     },
     // a project file (a take, the video, an output) as a URL the page can load
     fileUrl: (path) => '/files/' + path.split('/').map(encodeURIComponent).join('/'),
+    // a sound from one of the user's libraries (outside the project), for previewing
+    libraryUrl: (lib, entry) => `/library/${encodeURIComponent(lib)}/${encodeURIComponent(entry)}`,
     setStatus: (text) => {
       document.title = text ? `${text} · Audio generator` : 'Audio generator'
     },

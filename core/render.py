@@ -45,12 +45,43 @@ def _cached(file, render):
     return y
 
 
-def render_take(cue, take):
+def load_source(src, root=None):
+    """A recorded take (a library file, a Freesound preview, a generated file in the project) as
+    stereo audio at the engine's rate, peak 0.9, so a cue's level means the same as for recipes."""
+    from core import library, online
+    kind = src.get('kind')
+    if kind == 'library':
+        f = library.resolve(src.get('library'), src.get('entry'))
+        if f is None:
+            raise FileNotFoundError(f"The library sound {src.get('name', src.get('entry'))!r} is no longer in its library.")
+    elif kind == 'freesound':
+        f = online.fs_file(src['id'])
+    elif kind == 'generated':
+        f = (Path(root) / src['file']).resolve()
+        if Path(root).resolve() not in f.parents or not f.is_file():
+            raise FileNotFoundError(f"The generated sound {src['file']!r} is missing from the project.")
+    else:
+        raise ValueError(f'unknown sound source {kind!r}')
+    x, sr = sf.read(str(f), always_2d=True)
+    x = x[:, :2] if x.shape[1] >= 2 else np.repeat(x, 2, axis=1)
+    if sr != SR:
+        from math import gcd
+        from scipy.signal import resample_poly
+        g_ = gcd(SR, sr)
+        x = resample_poly(x, SR // g_, sr // g_, axis=0)
+    x = x[: int(30 * SR)]  # recorded takes are sound effects; a long file is cut at 30 s
+    peak = np.abs(x).max()
+    return x * (0.9 / peak) if peak > 1e-9 else x
+
+
+def render_take(cue, take, root=None):
     """Dry recipe plus its reverb send, silent tail trimmed. Not normalized: level comes from cue gain."""
     g = cue['generator']
-    dsp.reseed(take['seed'])
+    dsp.reseed(take.get('seed', 0))  # recorded takes have no seed
     if g.get('type') == 'synth':
         x = synth.render(g['patch'], take['variant'], take['seed'])
+    elif g.get('type') == 'sound':
+        x = load_source(take['source'], root)
     else:
         x = stereo(np.asarray(recipes.get(g['recipe'])(take['variant'], **g.get('params', {})), float))
     rv = cue.get('reverb', 'room')
@@ -65,12 +96,14 @@ def render_take(cue, take):
 
 
 def take_file(root, cue, take):
-    k = _key(cue['generator'], cue.get('reverb'), cue.get('wet'), take['variant'], take['seed'])
-    return Path(root) / 'takes' / cue['id'] / f"{take['id']}-{k}.wav"
+    parts = [cue['generator'], cue.get('reverb'), cue.get('wet'), take.get('variant'), take.get('seed')]
+    if 'source' in take:  # only recorded takes add this, so recipe caches keep their names
+        parts.append(take['source'])
+    return Path(root) / 'takes' / cue['id'] / f"{take['id']}-{_key(*parts)}.wav"
 
 
 def take_audio(root, cue, take):
-    return _cached(take_file(root, cue, take), lambda: render_take(cue, take))
+    return _cached(take_file(root, cue, take), lambda: render_take(cue, take, root))
 
 
 def write_outputs(root, files):

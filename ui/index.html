@@ -16,6 +16,7 @@
   <span class="label" id="project"></span>
   <span class="status" id="status" role="status">Opening the session…</span>
   <div class="acts">
+    <button id="open-sources" class="pill" title="Your sound libraries, Freesound and ElevenLabs">Sources</button>
     <button id="undo" class="pill" disabled title="Undo (Ctrl+Z)">Undo</button>
     <button id="redo" class="pill" disabled title="Redo (Ctrl+Shift+Z)">Redo</button>
     <button id="render" class="pill primary" disabled>Render</button>
@@ -39,6 +40,26 @@
       </div>
     </div>
     <aside class="panel insp" id="insp" aria-live="polite"></aside>
+  </section>
+
+  <section class="panel suggest" id="sources" hidden>
+    <div class="sg-head"><h2>Sound sources</h2><button class="pill" id="src-close">Close</button></div>
+    <p class="sg-note">Where recorded sounds come from. Suggestions look in your libraries first; recipes and designed sounds fill the gaps. Licences are shown on every sound, not enforced: what you use is your call.</p>
+    <div id="src-libs"></div>
+    <form id="src-add" class="src-row">
+      <label class="sg-brief src-path"><span class="label">Library folder</span><input id="src-path" type="text" placeholder="D:\Sounds\Sonniss 2026" required></label>
+      <label class="sg-brief"><span class="label">Name</span><input id="src-name" type="text" maxlength="60" placeholder="Sonniss 2026"></label>
+      <label class="sg-brief"><span class="label">Licence</span><select id="src-licence"></select></label>
+      <button class="pill primary" type="submit">Add folder</button>
+    </form>
+    <div class="src-row">
+      <label class="sg-brief src-path"><span class="label">Freesound API key <span id="fs-state"></span></span><input id="fs-key" type="password" autocomplete="off" placeholder="Free from freesound.org/apiv2/apply"></label>
+      <button class="pill" id="fs-save">Save</button>
+    </div>
+    <div class="src-row">
+      <label class="sg-brief src-path"><span class="label">ElevenLabs API key <span id="el-state"></span></span><input id="el-key" type="password" autocomplete="off" placeholder="Each generated sound uses your ElevenLabs credits"></label>
+      <button class="pill" id="el-save">Save</button>
+    </div>
   </section>
 
   <section class="panel suggest" id="suggest" hidden>

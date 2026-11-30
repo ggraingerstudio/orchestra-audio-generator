@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from core import library
 from core.engine import Engine, dumps, handle
 
 UI_DIR = Path(__file__).resolve().parent.parent / 'ui'
@@ -105,6 +106,11 @@ def make_http_server(port=0, project=None):
                 if engine.root is None:
                     return self._send(404, '{}')
                 return self._file(Path(engine.root), unquote(path[len('/files/'):]))
+            if path.startswith('/library/'):
+                # a library sound, for previewing: only ever by library id and entry id, through the index
+                parts = path[len('/library/'):].split('/')
+                f = library.resolve(*parts) if len(parts) == 2 else None
+                return self._file(f.parent, f.name) if f else self._send(404, '{}')
             # the editor: ui/ beside core/, index.html at /
             return self._file(UI_DIR, unquote(path.lstrip('/')) or 'index.html')
 

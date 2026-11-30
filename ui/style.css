@@ -159,6 +159,24 @@ main { padding: 24px; display: grid; gap: 16px; max-width: 1600px; margin: 0 aut
 .design .sg-brief { flex: 1 1 220px; }
 .design input { width: 100%; min-height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--stroke); background: var(--fill); color: var(--ink); font: 14px var(--sans); }
 .design input::placeholder { color: var(--dim); }
+.src-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.src-row .sg-brief { flex: 1 1 160px; }
+.src-row .src-path { flex: 3 1 260px; }
+.src-row input, .src-row select, .find input { width: 100%; min-height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--stroke); background: var(--fill); color: var(--ink); font: 14px var(--sans); }
+.src-row select option { background: var(--raised); }
+.src-row input::placeholder, .find input::placeholder { color: var(--dim); }
+.libs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.libs li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 6px; }
+.libs b { font-weight: 500; }
+.libs .mono { color: var(--dim); flex: 1 1 200px; word-break: break-all; }
+.ok { color: var(--green); }
+.find { display: grid; gap: 8px; }
+.find form { display: flex; gap: 8px; }
+.hits { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.hits li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--stroke); font-size: 13px; }
+.hits .meta { color: var(--dim); font-family: var(--mono); font-size: 11px; white-space: nowrap; }
+.hits input { accent-color: var(--accent); width: 16px; height: 16px; }
+.recipe ul { margin: 0; padding-left: 18px; color: var(--dim); font-size: 12.5px; }
 .recipe details summary { cursor: pointer; color: var(--ink); font-size: 12px; }
 .recipe details code { display: block; margin-top: 6px; }
 
